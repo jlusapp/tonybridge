@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TonyBridge">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1311" media="(prefers-color-scheme: dark)">
+<title>TonyBridge — quiz et entraînement au bridge</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* VOICE: un moniteur de club bienveillant — précis sur le SEF, jamais sec ; chaque réponse s'accompagne du pourquoi.
+   IDEA: la table de bridge en poche : chaque exercice se joue sur le tapis vert, avec sa main et sa boîte à enchères.
+   PICTURE: une main de 13 cartes en lignes par couleur, la séquence d'enchères en grille O-N-E-S, les réponses comme des cartons d'enchères.
+   COLOUR and TYPE: crème et encre, vert tapis en teinte, rouge cœur/carreau ; serif pour les titres, SF pour le reste, chiffres arrondis.
+   LAYOUT: grand titre iOS, listes groupées, barre d'onglets translucide ; l'exercice passe en plein écran sur le tapis. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0f1311);--cell:light-dark(#fffefb,#1a1f1c);--fill:light-dark(rgba(30,60,45,.09),rgba(170,210,190,.14));--sep:light-dark(rgba(30,50,40,.16),rgba(170,210,190,.2));--ink:light-dark(#121614,#eef3ef);--mute:light-dark(rgba(25,40,32,.6),rgba(225,240,230,.6));--tint:light-dark(#0d6a4a,#3fc58f);--tintbg:light-dark(rgba(13,106,74,.1),rgba(63,197,143,.17));--red:light-dark(#c8202f,#ff5b62);--gold:#d8b25a;--ok:light-dark(#1f8a43,#3ad06f);--bad:light-dark(#c72a1d,#ff5a4c);--bar:light-dark(rgba(248,246,240,.86),rgba(20,25,22,.86));--serif:"New York","Iowan Old Style","Palatino Linotype",Palatino,Georgia,ui-serif,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.38 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.serif{font-family:var(--serif)}
+.r{color:var(--red)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+.nav{position:sticky;top:0;z-index:5;min-height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.nav.sc{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
+.ntitle{font-weight:600;opacity:0;transition:opacity .2s;font-family:var(--serif)}.nav.sc .ntitle{opacity:1}
+main{max-width:980px;margin:0 auto;padding:0 16px 28px}
+.lt h1{font:700 36px/1.1 var(--serif);margin:0}
+.lt p{margin:4px 0 14px;color:var(--mute);font-size:15px}
+.sec{font-size:13px;color:var(--mute);margin:24px 16px 7px;text-transform:uppercase;letter-spacing:.06em}
+.cols{display:grid;gap:0 20px}@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.group{background:var(--cell);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--sep)}
+.group+.group{margin-top:12px}
+.cell{display:flex;align-items:center;gap:12px;min-height:46px;padding:11px 16px;position:relative;background:var(--cell);width:100%;border:0;text-align:left;color:inherit;font:inherit;text-decoration:none}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+button.cell:active{background:var(--fill)}
+.sub{display:block;font-size:14px;color:var(--mute);margin-top:1px}
+.val{color:var(--mute);white-space:nowrap}
+.chev{flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-top:2px solid var(--mute);transform:rotate(45deg);opacity:.55;margin:0 4px 0 2px}
+.sp{flex:1}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--tint);color:#fff;font-weight:600;font-size:17px}
+.btn:active{opacity:.75}.btn.t{background:var(--tintbg);color:var(--tint)}.btn.w{width:100%}.btn:disabled{opacity:.4}
+.btn.gold{background:linear-gradient(160deg,#ecd08a,#c39a3c);color:#2a1d02}
+.lnk{background:none;border:0;color:var(--tint);font-size:17px;min-height:44px;padding:0 6px}.lnk.b{font-weight:600}.lnk.d{color:var(--bad)}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1 0 auto;min-height:36px;border:0;background:transparent;border-radius:8px;font-size:14px;font-weight:500;padding:0 8px;color:var(--mute)}
+.seg button.on{background:var(--tint);color:#fff;font-weight:700;box-shadow:0 3px 10px -3px rgba(13,106,74,.6)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--sep);background:transparent;font-size:14px;font-weight:500;color:var(--ink)}
+.chips button.on{background:var(--tint);border-color:var(--tint);color:#fff;font-weight:700}
+.chips button.on::before{content:"✓ "}
+.switch{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:99px;background:var(--fill);position:relative;flex:none;transition:background .2s;margin:0;cursor:pointer}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .2s}
+.switch:checked{background:#34c759}.switch:checked::after{transform:translateX(20px)}
+input.full{border:0;background:transparent;width:100%;min-height:30px;font-size:17px;outline:none}
+.rin{border:0;background:transparent;text-align:right;color:var(--tint);font-size:17px;min-height:30px;outline:none;max-width:60%}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles>div{padding:14px 16px}.tiles>div+div{box-shadow:inset .5px 0 0 var(--sep)}
+.tiles b{display:block;font:700 clamp(26px,7.5vw,34px)/1.1 var(--serif);color:var(--tint)}
+.tiles span{font-size:13px;color:var(--mute)}
+.tiles.t3>div:nth-child(n+4){box-shadow:inset 0 .5px 0 var(--sep),inset .5px 0 0 var(--sep)}.tiles.t3>div:nth-child(4){box-shadow:inset 0 .5px 0 var(--sep)}
+.empty{padding:28px 18px;text-align:center}.empty h2{font:700 22px var(--serif);margin:12px 0 6px}
+.empty p{color:var(--mute);margin:0 auto 16px;max-width:38ch;font-size:15px}
+/* tapis */
+.felt{background:radial-gradient(130% 90% at 50% 10%,#1f7a55,#0d4a33 60%,#082f21)}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:230px;color:#fff;box-shadow:0 18px 40px -18px rgba(5,40,25,.7);display:flex;align-items:flex-end}
+.hero .fan{position:absolute;right:-4px;top:4px;width:170px;height:120px}
+.hero .fan i{position:absolute;left:60px;top:8px;width:58px;height:84px;border-radius:8px;background:#fffdf6;box-shadow:0 4px 14px rgba(0,0,0,.35);transform-origin:50% 140%;display:grid;place-items:center;font:700 26px var(--serif);font-style:normal;color:#121614;line-height:1;align-content:start;justify-items:start;padding:7px 6px;gap:2px}
+.hero .fan i.r{color:#c8202f}
+.hero .in{position:relative;z-index:1;padding:18px 96px 18px 18px}
+.hero .k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin:0}
+.hero h3{font:700 28px/1.08 var(--serif);margin:4px 0 4px}
+.hero .go{position:absolute;z-index:2;right:16px;bottom:16px;width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:var(--tint);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.hero .go svg{width:26px;height:26px;margin-left:3px}
+.hero.daily{min-height:140px;background:linear-gradient(140deg,#2a2015,#15110b)}
+.gic{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--tintbg);color:var(--tint);font-size:19px}.gic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep);padding:3px 2px calc(2px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:49px;justify-content:center;font-size:10px;font-weight:500;color:var(--mute);text-decoration:none;position:relative}
+.tabs a.on{color:var(--tint)}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tabs a.on svg{stroke-width:2.3}
+.tabs .bdg{position:absolute;top:3px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+/* feuilles */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s ease}
+.sheet[hidden]{display:none}
+.box{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,.9,.25,1)}
+@media(min-width:700px){.sheet{align-items:center}.box{border-radius:16px}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 6px}
+.sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:8px;min-height:44px}.sh>b{font-weight:600;text-align:center}.sh>:last-child{justify-self:end}
+.acts{display:grid;gap:8px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes drop{from{transform:translate(-50%,-20px);opacity:0}}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}}
+.toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);padding:11px 20px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:60;font-weight:600;font-size:15px;animation:drop .35s cubic-bezier(.2,.9,.25,1);max-width:92vw;text-align:center}
+/* exercice plein écran */
+#quiz{position:fixed;inset:0;z-index:20;color:#f1f6f2;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:auto}
+#quiz[hidden]{display:none}
+.qtop{display:flex;align-items:center;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:2;background:linear-gradient(180deg,rgba(12,64,44,.97) 70%,rgba(12,64,44,0))}
+.qx{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;flex:none}
+.qprog{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}.qprog i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .4s}
+.qsc{font-weight:700;font-size:17px;min-width:56px;text-align:right;color:#f3dc9b}
+.qstage{flex:1;width:100%;max-width:640px;margin:0 auto;padding:4px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.qmeta{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,246,242,.65);display:flex;justify-content:space-between;gap:10px}
+.paper{background:#fffdf6;color:#151a17;border-radius:12px;box-shadow:0 10px 26px -10px rgba(0,0,0,.55);padding:12px 14px}
+.paper .r{color:#c8202f}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a7a70;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between}
+.auc{width:100%;border-collapse:collapse;font-size:16px;text-align:center;font-weight:600}
+.auc th{font-size:12px;color:#6a7a70;font-weight:600;padding:2px 0 4px;border-bottom:1px solid #e3ddcc}
+.auc th.me{color:#0d6a4a}
+.auc td{padding:5px 2px;height:30px}
+.auc td.q{color:#fff}.auc td.q span{display:inline-block;min-width:34px;border-radius:7px;background:#0d6a4a;padding:1px 6px}
+.hand{display:grid;gap:2px;font-size:20px;font-weight:600;letter-spacing:.02em}
+.hand div{display:flex;gap:10px;align-items:baseline}.hand .su{width:20px;text-align:center;font-size:21px}
+.hand .cd{word-spacing:3px}
+.hands2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.combo{font-size:20px;font-weight:600;display:grid;gap:4px}
+.combo div{display:flex;gap:10px}.combo b{width:60px;font-size:13px;color:#6a7a70;text-transform:uppercase;letter-spacing:.06em;align-self:center}
+.qq{font:600 22px/1.25 var(--serif);text-align:center;margin:0}
+.opts{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.opts.long{grid-template-columns:1fr}
+.opt{min-height:56px;border-radius:12px;border:0;background:#fffdf6;color:#151a17;font-size:19px;font-weight:700;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 0 #c9c2ad,0 8px 18px -8px rgba(0,0,0,.5);transition:transform .1s,background .2s}
+.opts.long .opt{justify-content:flex-start;font-size:16px;font-weight:600;text-align:left}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 #c9c2ad}
+.opt .r{color:#c8202f}
+.opt.ok{background:#3ad06f;color:#04240f;box-shadow:0 4px 0 #1f8a43}.opt.ok .r{color:#04240f}
+.opt.ko{background:#ff6b5e;color:#fff;box-shadow:0 4px 0 #b6372c}.opt.ko .r{color:#fff}
+.opt.dim{opacity:.4}
+.tbar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.tbar i{display:block;height:100%;background:#f3dc9b;transition:width .1s linear}.tbar.low i{background:#ff5a4c}
+.expl{background:#fff8e6;color:#22190c;border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:up .35s cubic-bezier(.2,.9,.25,1);position:relative}
+.expl .v{position:absolute;right:14px;top:12px;font-weight:700;font-size:15px}
+.expl b{font:700 18px/1.2 var(--serif);display:block;padding-right:90px}
+.expl p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#3e3424}
+.expl .r{color:#c8202f}
+.res{text-align:center;padding:10px 0}
+.res .big{font:700 64px/1 var(--serif);color:#f3dc9b;margin:8px 0 2px}
+.res h2{font:700 28px var(--serif);margin:6px 0}
+.medal{width:96px;height:96px;margin:6px auto 0;border-radius:50%;display:grid;place-items:center;font:700 34px var(--serif);color:#2a1d02;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9b45a 45%,#9b7524);box-shadow:0 10px 30px rgba(216,178,90,.45);animation:pop .6s cubic-bezier(.2,.9,.25,1)}
+.rl{background:rgba(0,0,0,.18);border-radius:14px;overflow:hidden;text-align:left}
+.rl .rr{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:.5px solid rgba(255,255,255,.1)}.rl .rr:first-child{border-top:0}
+.rl .s{font-size:13px;color:rgba(241,246,242,.65);display:block}
+.rl .r{color:#ff8e8e}
+.mk{font-weight:700;width:22px;text-align:center;flex:none}.mk.y{color:#3ad06f}.mk.n{color:#ff5a4c}
+#quiz .btn.t{background:rgba(255,255,255,.14);color:#fff}
+.meter{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.meter i{display:block;height:100%;background:var(--tint);border-radius:4px}
+/* défis & podium */
+.podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:end;gap:8px;padding:20px 14px 0}
+.pd{text-align:center}
+.pd .av{width:52px;height:52px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:21px;box-shadow:0 0 0 3px var(--cell),0 0 0 5px var(--c)}
+.pd.p1 .av{width:64px;height:64px;font-size:26px}
+.pd .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd .sc{font-size:13px;color:var(--mute)}
+.pd .blk{margin-top:8px;border-radius:10px 10px 0 0;display:grid;place-items:center;font:700 26px var(--serif);color:rgba(0,0,0,.55)}
+.pd.p1 .blk{height:104px;background:linear-gradient(180deg,#f0d78a,#c9a24a)}
+.pd.p2 .blk{height:76px;background:linear-gradient(180deg,#e9edf2,#aab3bf)}
+.pd.p3 .blk{height:58px;background:linear-gradient(180deg,#efc29c,#b9773f)}
+.pd.none .av{background:var(--fill)!important;box-shadow:none;color:var(--mute)}
+.rk{width:28px;text-align:center;font-weight:700;color:var(--mute)}
+.me{background:var(--tintbg)!important}
+.av2{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.tcard{display:grid;gap:8px}
+.tcard button{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--sep);background:var(--cell);color:inherit}
+.tcard button.on{border-color:var(--tint);background:var(--tintbg);box-shadow:0 0 0 1px var(--tint)}
+.tcard b{display:block}.tcard .ico{font-size:22px;line-height:1.2;margin-right:2px;flex:none}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--fill);color:var(--mute)}
+.pill.live{background:rgba(52,199,89,.16);color:var(--ok)}
+.pill.soon{background:var(--tintbg);color:var(--tint)}
+/* installation & mise à jour & admin */
+.ihead{display:flex;align-items:center;gap:14px;margin:4px 0 16px}.ihead img{border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.18)}.ihead b{font:700 21px var(--serif);display:block}
+.istep{display:flex;gap:14px;align-items:flex-start;background:var(--cell);border-radius:14px;padding:14px;margin-bottom:10px}.istep b{display:block;font-size:17px;line-height:1.35}
+.idx{width:26px;height:26px;border-radius:50%;background:var(--tint);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;flex:none;margin-top:2px}
+.ici{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--fill);color:#0a84ff;vertical-align:-7px;margin:0 2px}.ici svg{width:18px;height:18px}
+.iarrow{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:6px;background:#0a84ff;color:#fff;padding:9px 15px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(10,132,255,.45);animation:bob .9s ease-in-out infinite alternate}.iarrow svg{width:18px;height:18px}@keyframes bob{to{transform:translate(-50%,7px)}}
+.x{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:var(--fill);color:var(--mute);font-size:18px;line-height:1}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:15;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--bar);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:18px;padding:12px 12px 12px 16px;box-shadow:0 12px 32px rgba(0,0,0,.22),0 0 0 .5px var(--sep);animation:up .45s cubic-bezier(.2,.9,.25,1)}
+.abars{display:flex;align-items:flex-end;gap:2px;height:150px;padding:12px 12px 10px}.abars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mute);gap:3px}.abars i{display:block;width:100%;max-width:18px;background:var(--tint);border-radius:4px;min-height:3px}.abars i.zero{background:var(--fill)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav"><span class="ntitle" id="ntitle"></span></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="quiz" class="felt" hidden></div>
+<div id="sheet" class="sheet" hidden></div>
+<script>
+{
+const ITEMS=[{"k":"encheres","l":1,"q":"Tu es donneur. Que dis-tu ?","o":["1♠","1SA","1♦","Passe"],"x":"13 H et 5 piques : en SEF, on ouvre de 1 dans une majeure cinquième.","h":"AR642.R73.D85.V2","seq":["S",["?"]]},{"k":"encheres","l":1,"q":"Tu es donneur. Que dis-tu ?","o":["1SA","1♦","2SA","1♣"],"x":"17 H et une main régulière (3-3-4-3) : c'est l'ouverture de 1SA, qui promet 15 à 17 H.","h":"AD5.R72.AV84.R93","seq":["S",["?"]]},{"k":"encheres","l":1,"q":"Tu es donneur. Que dis-tu ?","o":["2SA","1SA","2♣","1♦"],"x":"20 H réguliers : l'ouverture de 2SA montre 20-21 H avec une main régulière.","h":"AR5.AD4.RD72.D83","seq":["S",["?"]]},{"k":"encheres","l":1,"q":"Tu es donneur. Que dis-tu ?","o":["Passe","1♦","1SA","2♦"],"x":"Seulement 6 H sans couleur longue : on passe. Il faut en principe 12 H pour ouvrir.","h":"D72.V85.R943.862","seq":["S",["?"]]},{"k":"encheres","l":1,"q":"Ton partenaire ouvre de 1♥. Que réponds-tu ?","o":["2♥","3♥","1SA","Passe"],"x":"9 H avec 4 cœurs : le soutien simple à 2♥ montre 6 à 10 points avec au moins 3 atouts.","h":"R85.D962.A74.932","seq":["N",["1♥","Passe","?"]]},{"k":"encheres","l":1,"q":"Ton partenaire ouvre de 1♦. Que réponds-tu ?","o":["1♠","1SA","2♦","Passe"],"x":"Avec 6 points ou plus et 4 cartes dans une majeure, on la nomme au niveau de 1 : 1♠.","h":"RD84.73.V52.R964","seq":["N",["1♦","Passe","?"]]},{"k":"encheres","l":1,"q":"Ton partenaire ouvre de 1♥. Que réponds-tu ?","o":["1SA","1♠","2♣","Passe"],"x":"6 H, pas de fit cœur (2 cartes) ni 4 piques : la réponse de 1SA montre 6 à 10 H sans meilleure enchère.","h":"R73.84.D962.V854","seq":["N",["1♥","Passe","?"]]},{"k":"encheres","l":1,"q":"Ton partenaire ouvre de 1SA. Que réponds-tu ?","o":["3SA","2SA","2♣","Passe"],"x":"10 H réguliers et pas de majeure quatrième : avec 10 à 15 H, on conclut directement à 3SA (15 + 10 = 25, la manche).","h":"R84.D72.AV63.952","seq":["N",["1SA","Passe","?"]]},{"k":"encheres","l":1,"q":"Ton partenaire ouvre de 1SA. Que réponds-tu ?","o":["Passe","2SA","2♣","2♦"],"x":"7 H réguliers : même avec le maximum du partenaire (17), la manche (25) est hors d'atteinte. On passe.","h":"D73.V82.R954.V63","seq":["N",["1SA","Passe","?"]]},{"k":"encheres","l":1,"q":"Ton partenaire ouvre de 1♥. Que réponds-tu ?","o":["1♠","2♠","1SA","2♣"],"x":"10 H et 5 piques : on nomme la majeure au niveau de 1. 1♠ est forcing, le partenaire reparlera.","h":"AR974.6.D83.V742","seq":["N",["1♥","Passe","?"]]},{"k":"encheres","l":1,"q":"L'adversaire de droite ouvre de 1♦. Que dis-tu ?","o":["1♠","Contre","Passe","2♠"],"x":"9 H et une belle cinquième à pique : l'intervention à 1♠ (5 cartes, environ 8 à 16 H) est naturelle.","h":"AD1084.72.953.R62","seq":["E",["1♦","?"]]},{"k":"encheres","l":2,"q":"Ton partenaire ouvre de 1SA. Que réponds-tu ?","o":["2♣","3SA","2♥","2♠"],"x":"10 H avec 4 piques : le Stayman 2♣ demande au partenaire s'il a une majeure quatrième, pour trouver un fit 4-4.","h":"RD74.A62.V85.963","seq":["N",["1SA","Passe","?"]]},{"k":"encheres","l":2,"q":"Ton partenaire ouvre de 1SA. Que réponds-tu ?","o":["2♦","2♥","Passe","3♥"],"x":"5 cœurs : le Texas 2♦ oblige le partenaire à dire 2♥. C'est le 1SA, la main forte, qui jouera le contrat.","h":"84.RV853.D72.963","seq":["N",["1SA","Passe","?"]]},{"k":"encheres","l":2,"q":"Tu as ouvert de 1SA, ton partenaire dit 2♣ (Stayman). Que réponds-tu ?","o":["2♥","2♠","2♦","2SA"],"x":"Avec les deux majeures quatrièmes, on répond 2♥ en premier. Si le partenaire a 4 piques, il le montrera ensuite.","h":"AV83.RD94.A6.V73","seq":["S",["1SA","Passe","2♣","Passe","?"]]},{"k":"encheres","l":2,"q":"Tu as ouvert de 1SA, ton partenaire dit 2♦ (Texas). Que dis-tu ?","o":["2♥","2SA","Passe","3♥"],"x":"Le Texas est un transfert : 2♦ annonce 5 cœurs et tu dois dire 2♥, quelle que soit ta main.","h":"AD74.V2.RD5.A963","seq":["S",["1SA","Passe","2♦","Passe","?"]]},{"k":"encheres","l":2,"q":"Ton partenaire ouvre de 1♠. Que réponds-tu ?","o":["2♥","1SA","2SA","4♠"],"x":"13 H avec 5 cœurs : la réponse à 2 dans une nouvelle couleur (« deux sur un ») montre au moins 11 H et 5 cartes à cœur.","h":"R6.AV853.D74.R92","seq":["N",["1♠","Passe","?"]]},{"k":"encheres","l":2,"q":"L'atout est pique. Ton partenaire dit 4SA (Blackwood 5 clés). Tu as l'As de cœur, l'As de carreau et le Roi de pique. Que réponds-tu ?","o":["5♦","5♣","5♥","5♠"],"x":"Tu as 3 clés (deux As et le Roi d'atout). En SEF, réponses « 41-30 » : 5♣ = 1 ou 4 clés, 5♦ = 0 ou 3 clés."},{"k":"encheres","l":2,"q":"L'atout est cœur. Ton partenaire dit 4SA (Blackwood 5 clés). Tu as l'As de trèfle et la Dame de cœur. Que réponds-tu ?","o":["5♣","5♦","5♥","5♠"],"x":"Une seule clé : l'As de trèfle. La Dame d'atout ne compte pas parmi les 5 clés. 5♣ = 1 ou 4 clés."},{"k":"encheres","l":2,"q":"L'adversaire de droite ouvre de 1♦. Que dis-tu ?","o":["Contre","1♥","1♠","1SA"],"x":"13 H, court à carreau et 4 cartes dans chaque majeure : c'est le contre d'appel, qui demande au partenaire de choisir.","h":"RD84.AV73.5.R962","seq":["E",["1♦","?"]]},{"k":"encheres","l":2,"q":"L'adversaire de droite ouvre de 1♣. Que dis-tu ?","o":["1SA","Contre","1♦","Passe"],"x":"17 H réguliers avec un arrêt à trèfle (R96) : l'intervention à 1SA montre 16 à 18 H.","h":"AD5.R54.RD83.R96","seq":["E",["1♣","?"]]},{"k":"encheres","l":2,"q":"Tu es donneur. Que dis-tu ?","o":["1♦","1♣","1SA","Passe"],"x":"14 H, pas de majeure cinquième, 4-4 en mineures : en SEF, on ouvre de 1♦.","h":"A5.R83.RD74.D962","seq":["S",["?"]]},{"k":"encheres","l":2,"q":"Tu es donneur. Que dis-tu ?","o":["1♣","1♠","1♦","1SA"],"x":"14 H mais trop peu pour 1SA, la majeure n'est que quatrième et les mineures sont 3-3 : on ouvre de 1♣.","h":"AV74.R85.D96.A73","seq":["S",["?"]]},{"k":"encheres","l":2,"q":"Tu es donneur. Que dis-tu ?","o":["2♥","1♥","3♥","Passe"],"x":"6 H avec une belle sixième à cœur : c'est l'ouverture de 2♥ faible (6 cartes, 6 à 10 H).","h":"5.RDV974.9542.83","seq":["S",["?"]]},{"k":"encheres","l":2,"q":"Tu es donneur. Que dis-tu ?","o":["3♦","2♦","1♦","Passe"],"x":"Main faible avec 7 carreaux : le barrage à 3♦ gêne les adversaires sans grand risque.","h":"4.72.RDV8643.952","seq":["S",["?"]]},{"k":"encheres","l":2,"q":"Tu es donneur. Que dis-tu ?","o":["2♣","2SA","3SA","1♥"],"x":"25 H : c'est trop fort pour 2SA (20-21). On ouvre de 2♣ fort, puis on montrera la main régulière à saut.","h":"AR5.ARD4.AD7.R83","seq":["S",["?"]]},{"k":"encheres","l":2,"q":"Tu as ouvert de 1♦, ton partenaire répond 1♥. Que redis-tu ?","o":["2♥","1SA","2♦","3♥"],"x":"Tu as 4 cœurs et une ouverture minimum (14 H) : le soutien simple à 2♥ est la bonne enchère.","h":"A5.RD72.AV843.83","seq":["S",["1♦","Passe","1♥","Passe","?"]]},{"k":"encheres","l":2,"q":"Tu as ouvert de 1♣, ton partenaire répond 1♥. Que redis-tu ?","o":["1♠","1SA","2♣","2♥"],"x":"Pas de fit cœur, mais 4 piques : on les nomme au niveau de 1. C'est économique et le partenaire peut avoir 4 piques.","h":"RD72.A5.V4.RD983","seq":["S",["1♣","Passe","1♥","Passe","?"]]},{"k":"encheres","l":2,"q":"Tu as ouvert de 1♦, ton partenaire répond 1♠. Que redis-tu ?","o":["1SA","2♦","2♣","2♠"],"x":"Main régulière de 12-14 H, 2 piques seulement : le redemande à 1SA décrit exactement ce type de main.","h":"R5.RV3.AV84.D962","seq":["S",["1♦","Passe","1♠","Passe","?"]]},{"k":"encheres","l":3,"q":"L'atout est pique. Ton partenaire dit 4SA (Blackwood 5 clés). Tu as l'As de cœur, le Roi et la Dame de pique. Que réponds-tu ?","o":["5♠","5♥","5♣","5♦"],"x":"2 clés (l'As de cœur et le Roi d'atout) avec la Dame d'atout : 5♠. Sans la Dame, ce serait 5♥."},{"k":"encheres","l":3,"q":"L'adversaire de droite ouvre de 1♥. Que dis-tu ?","o":["2♥","1♠","2SA","Contre"],"x":"5 piques et 5 carreaux : le cue-bid 2♥ (Michaels) montre 5 piques et une mineure cinquième.","h":"RV1084.5.AD973.72","seq":["E",["1♥","?"]]},{"k":"encheres","l":3,"q":"L'adversaire de droite ouvre de 1♠. Que dis-tu ?","o":["2SA","3♦","Contre","2♠"],"x":"5-5 en mineures : le 2SA « bicolore » montre les deux couleurs les moins chères non nommées, ici trèfle et carreau.","h":"5.72.RD1084.AV983","seq":["E",["1♠","?"]]},{"k":"encheres","l":3,"q":"Que dis-tu maintenant ?","o":["2♣","3SA","2♠","Passe"],"x":"13 H, 5 piques et 3 cœurs : le Roudi 2♣ (forcing) demande si l'ouvreur a 3 piques ou 4 cœurs avant de choisir la manche.","h":"AV862.R74.D5.R93","seq":["N",["1♦","Passe","1♠","Passe","1SA","Passe","?"]]},{"k":"encheres","l":3,"q":"L'adversaire de droite ouvre de 1♣. Que dis-tu ?","o":["2♣","1♥","1♠","2SA"],"x":"5 cœurs et 5 piques : le cue-bid 2♣ (Michaels) montre les deux majeures, au moins 5-5.","h":"AD974.RV1083.5.72","seq":["E",["1♣","?"]]},{"k":"entame","l":1,"q":"Contrat 3SA joué par Sud. Quelle carte entames-tu ?","o":["5♠","R♠","8♥","D♦"],"x":"Contre SA, on entame la 4e meilleure de sa couleur la plus longue : R-10-7-5, la 4e est le 5.","h":"R10752.843.D6.V94","seq":["S",["1SA","Passe","3SA","Passe","Passe","Passe"]]},{"k":"entame","l":1,"q":"Contrat 3SA joué par Sud. Quelle carte entames-tu ?","o":["R♠","8♠","7♥","V♣"],"x":"Avec une séquence de trois honneurs (R-D-V), on entame la tête de séquence : le Roi.","h":"RDV84.73.952.V63","seq":["S",["1SA","Passe","3SA","Passe","Passe","Passe"]]},{"k":"entame","l":1,"q":"Contrat 4♠ joué par Sud. Quelle carte entames-tu ?","o":["R♥","A♦","8♠","9♣"],"x":"R-D-V à cœur : la tête de séquence est l'entame la plus sûre, elle prépare des levées sans rien donner.","h":"84.RDV7.A863.952","seq":["S",["1♠","Passe","2♠","Passe","4♠","Passe","Passe","Passe"]]},{"k":"entame","l":1,"q":"Contrat 3SA joué par Sud. Quelle carte entames-tu ?","o":["6♠","R♠","A♥","8♦"],"x":"La couleur la plus longue est pique (5 cartes). 4e meilleure de R-9-7-6-3 : le 6.","h":"R9763.AD4.852.73","seq":["S",["1SA","Passe","3SA","Passe","Passe","Passe"]]},{"k":"entame","l":1,"q":"Contrat 3SA joué par Sud. Quelle carte entames-tu ?","o":["D♠","10♠","3♠","R♦"],"x":"D-V-10 forme une séquence : on entame la Dame, la plus haute.","h":"DV1093.842.R5.973","seq":["S",["1SA","Passe","3SA","Passe","Passe","Passe"]]},{"k":"entame","l":2,"q":"Ton partenaire a nommé les piques. Contrat 4♥ joué par Sud. Quelle carte entames-tu ?","o":["7♠","2♠","R♦","8♥"],"x":"On entame la couleur du partenaire. D'un doubleton, on entame la plus haute carte : le 7.","h":"72.843.RV73.V952","seq":["S",["1♥","Passe","2♥","2♠","4♥","Passe","Passe","Passe"]]},{"k":"entame","l":2,"q":"Contrat 4♠ joué par Sud. Quelle carte entames-tu ?","o":["6♥","A♦","2♠","3♣"],"x":"Le singleton à cœur peut te permettre de couper : tu as des atouts pour le faire. C'est une entame classique contre une couleur.","h":"842.6.A9752.D1083","seq":["S",["1♠","Passe","3♠","Passe","4♠","Passe","Passe","Passe"]]},{"k":"entame","l":2,"q":"Contrat 3SA joué par Sud. Quelle carte entames-tu ?","o":["V♠","7♠","A♥","R♣"],"x":"V-10-9 forme une séquence : on entame le Valet, ce qui ne donne rien au déclarant.","h":"V1097.A42.853.R62","seq":["S",["1SA","Passe","3SA","Passe","Passe","Passe"]]},{"k":"entame","l":2,"q":"Contrat 4♠ joué par Sud. Quelle carte entames-tu ?","o":["R♦","4♥","A♥","2♣"],"x":"Le Roi de R-D est une bonne entame. Contre un contrat à la couleur, on évite d'entamer sous un As (4♥) ou d'entamer l'As sec en tête.","h":"83.A1074.RD5.9852","seq":["S",["1♠","Passe","2♠","Passe","4♠","Passe","Passe","Passe"]]},{"k":"entame","l":3,"q":"Ton partenaire a ouvert de 1♥. Contrat 3SA joué par Sud. Quelle carte entames-tu ?","o":["3♥","D♥","8♥","2♠"],"x":"Dans la couleur du partenaire, avec un honneur troisième (D-8-3), on entame la petite carte pour garder la Dame.","h":"9752.D83.V64.R72","seq":["E",["1♥","1SA","Passe","3SA","Passe","Passe","Passe"]]},{"k":"carte","l":1,"q":"Tu joues 4♠ avec 9 atouts maîtres. Rien ne presse ailleurs. Que fais-tu en premier ?","o":["Je tire les atouts","Je joue mes trèfles","Je coupe au mort","Je fais une impasse à cœur"],"x":"On commence par purger les atouts adverses, pour qu'ils ne coupent pas tes levées maîtresses."},{"k":"carte","l":1,"q":"Nord : A D 3 — Sud : 5 4 2. Comment espérer deux levées ?","o":["Jouer petit de Sud vers la Dame","Jouer l'As puis la Dame","Jouer la Dame de Nord","Attendre que les adversaires jouent la couleur"],"x":"C'est l'impasse au Roi : en jouant vers A-D, la Dame fait une levée si Ouest a le Roi (une chance sur deux)."},{"k":"carte","l":1,"q":"Nord : R 4 — Sud : 8 6 3. Comment faire une levée avec le Roi ?","o":["Jouer petit de Sud vers le Roi","Jouer le Roi en premier","Jouer le 4 de Nord","Défausser le Roi"],"x":"En jouant vers le Roi, il fait une levée chaque fois que l'As est en Ouest, placé avant lui."},{"k":"carte","l":2,"q":"Il te manque la Dame d'atout avec 9 cartes (A R 10 8 4 face à V 7 6 2). Comment joues-tu ?","o":["As puis Roi en tête","Impasse à la Dame","Petit vers le 10","Laisser les adversaires attaquer"],"x":"« Huit toujours, neuf jamais » : avec 9 cartes sans la Dame, on tire en tête, car la Dame tombe souvent."},{"k":"carte","l":2,"q":"Il te manque la Dame avec 8 cartes (A R V 10 4 face à 7 6 2). Comment joues-tu ?","o":["Impasse à la Dame","As puis Roi en tête","Jouer le Valet de Nord","Jouer l'As puis petit"],"x":"Avec 8 cartes, on fait l'impasse à la Dame : on joue vers A-R-V-10 et on passe le Valet si Ouest fournit petit : on gagne quand Ouest a la Dame."},{"k":"carte","l":2,"q":"3SA. Ouest entame du Roi de pique. Tu as A 5 2 face à 6 4 3, et une seule tenue. Que fais-tu ?","o":["Laisser passer deux fois, puis prendre","Prendre de l'As tout de suite","Laisser passer une fois","Ne jamais prendre"],"x":"C'est le hold-up : en laissant passer deux fois, tu coupes la communication si Ouest a 5 piques et Est 2."},{"k":"carte","l":2,"q":"4♥. Le mort a un singleton à trèfle, tu as 3 petits trèfles. Comment gagner des levées ?","o":["Couper des trèfles au mort avant de purger tous les atouts","Tirer tous les atouts d'abord","Défausser les trèfles sur les piques","Jouer les trèfles en dernier"],"x":"Les coupes du côté court (le mort) rapportent des levées en plus. Il faut garder des atouts au mort pour les faire."},{"k":"carte","l":2,"q":"Nord : A R 5 4 3 — Sud : D 2. Dans quel ordre tirer la couleur ?","o":["La Dame d'abord (main courte)","L'As d'abord","Le Roi d'abord","Peu importe"],"x":"On commence par les honneurs de la main courte pour ne pas bloquer la couleur : Dame, puis As et Roi."},{"k":"carte","l":2,"q":"Tu as 8 cartes dans une couleur : il en manque 5. Quelle répartition adverse est la plus probable ?","o":["3-2","4-1","5-0","2-3 et 4-1 à égalité"],"x":"Avec 5 cartes adverses, le 3-2 arrive environ 68 % du temps, le 4-1 28 % et le 5-0 4 %."},{"k":"carte","l":2,"q":"Nord : A D V — Sud : 4 3 2. Comment espérer trois levées ?","o":["Jouer deux fois de Sud vers A-D-V en faisant l'impasse","Tirer l'As puis la Dame","Jouer le Valet de Nord d'abord","Jouer petit de Nord"],"x":"Il faut que le Roi soit en Ouest : on part deux fois de Sud et on fait l'impasse à chaque tour."},{"k":"carte","l":3,"q":"Il manque 6 cartes dans une couleur. Quelle répartition est la plus probable ?","o":["4-2","3-3","5-1","6-0"],"x":"Avec 6 cartes adverses, le 4-2 arrive environ 48 % du temps, contre environ 36 % pour le 3-3."},{"k":"carte","l":3,"q":"Il te manque le Roi avec 11 cartes (A D V 10 9 8 face à 7 6 5 4 3). Comment joues-tu ?","o":["L'As en tête","L'impasse au Roi","Petit vers la Dame","Jouer le 10 et laisser courir"],"x":"Avec 11 cartes, on tire l'As : le Roi sec tombe plus souvent que l'impasse ne réussit."},{"k":"carte","l":3,"q":"Il manque 4 cartes dans une couleur. Quelle répartition est la plus probable ?","o":["3-1","2-2","4-0","Elles sont toutes aussi probables"],"x":"Avec 4 cartes adverses, le 3-1 arrive environ 50 % du temps, le 2-2 40 % et le 4-0 10 %."},{"k":"bases","l":1,"q":"Combien de points d'honneur (H) y a-t-il dans un jeu de 52 cartes ?","o":["40","52","32","36"],"x":"As 4, Roi 3, Dame 2, Valet 1 : 10 points par couleur, 40 au total."},{"k":"bases","l":1,"q":"Combien vaut une Dame en points d'honneur ?","o":["2","3","1","4"],"x":"As = 4, Roi = 3, Dame = 2, Valet = 1."},{"k":"bases","l":1,"q":"Combien de cartes reçoit chaque joueur ?","o":["13","12","14","10"],"x":"Les 52 cartes sont distribuées entre 4 joueurs : 13 chacun."},{"k":"bases","l":1,"q":"Quel est l'ordre des couleurs, de la plus faible à la plus forte ?","o":["♣ ♦ ♥ ♠","♦ ♣ ♠ ♥","♣ ♥ ♦ ♠","♠ ♥ ♦ ♣"],"x":"Trèfle, carreau, cœur, pique, puis Sans-Atout au-dessus de tout."},{"k":"bases","l":1,"q":"Combien de levées faut-il réaliser pour gagner 3SA ?","o":["9","3","10","8"],"x":"On ajoute 6 levées « de base » au palier : 3 + 6 = 9."},{"k":"bases","l":1,"q":"Combien de levées faut-il réaliser pour gagner 4♠ ?","o":["10","4","9","11"],"x":"4 + 6 = 10 levées."},{"k":"bases","l":1,"q":"Combien de levées faut-il pour un petit chelem ?","o":["12","13","11","10"],"x":"Le petit chelem se joue au palier de 6 : 6 + 6 = 12 levées."},{"k":"bases","l":1,"q":"Quelle est la manche à trèfle ?","o":["5♣","4♣","3♣","6♣"],"x":"En mineure, il faut 5♣ ou 5♦ pour la manche (11 levées)."},{"k":"bases","l":1,"q":"Qui fait l'entame ?","o":["Le joueur à gauche du déclarant","Le déclarant","Le mort","Le joueur à droite du déclarant"],"x":"L'entame est faite par l'adversaire assis à gauche du déclarant."},{"k":"bases","l":1,"q":"Quand le mort étale-t-il ses cartes ?","o":["Juste après l'entame","Avant l'entame","À la fin des enchères","Après la première levée"],"x":"L'entame se fait face cachée… puis le partenaire du déclarant étale son jeu."},{"k":"bases","l":1,"q":"Combien de « Passe » consécutifs terminent les enchères après une enchère ?","o":["3","2","4","1"],"x":"Après une enchère, trois passes de suite closent les enchères."},{"k":"bases","l":1,"q":"Que signifie « SA » ?","o":["Sans-Atout","Sur-Annonce","Signal d'Attaque","Second As"],"x":"À Sans-Atout, aucune couleur n'est atout : la plus forte carte de la couleur demandée gagne."},{"k":"bases","l":1,"q":"Qu'est-ce qu'une renonce ?","o":["Ne pas fournir alors qu'on a la couleur demandée","Passer pendant les enchères","Couper la levée","Jouer hors de son tour"],"x":"Il faut toujours fournir la couleur demandée si on en a. Sinon, c'est une renonce, pénalisée."},{"k":"bases","l":1,"q":"Laquelle de ces répartitions est régulière ?","o":["5-3-3-2","5-4-3-1","6-3-3-1","4-4-4-1"],"x":"Les mains régulières sont 4-3-3-3, 4-4-3-2 et 5-3-3-2 : pas de singleton, au plus un doubleton."},{"k":"bases","l":1,"q":"Combien de points faut-il environ pour jouer la manche à 3SA ?","o":["25","20","30","33"],"x":"Avec 25 points dans la ligne, la manche à SA a de bonnes chances."},{"k":"bases","l":2,"q":"Combien de points faut-il environ pour un petit chelem ?","o":["33","25","29","37"],"x":"Environ 33 points pour un petit chelem et 37 pour un grand chelem."},{"k":"bases","l":2,"q":"Combien marque 4♥ non vulnérable, juste fait ?","o":["420","400","450","620"],"x":"4 × 30 = 120 de levées + 300 de prime de manche non vulnérable = 420."},{"k":"bases","l":2,"q":"Combien marque 3SA non vulnérable, juste fait ?","o":["400","600","430","300"],"x":"40 + 30 + 30 = 100 + 300 de prime de manche = 400."},{"k":"bases","l":2,"q":"Combien marque 3SA vulnérable, juste fait ?","o":["600","400","630","500"],"x":"100 de levées + 500 de prime de manche vulnérable = 600."},{"k":"bases","l":2,"q":"Combien marque 2♠ non vulnérable, juste fait ?","o":["110","60","140","90"],"x":"2 × 30 = 60 + 50 de prime de partielle = 110."},{"k":"bases","l":2,"q":"Combien marque 1SA non vulnérable, juste fait ?","o":["90","40","120","70"],"x":"40 de levée + 50 de prime de partielle = 90."},{"k":"bases","l":2,"q":"Combien coûte une chute de 1, non vulnérable, non contrée ?","o":["50","100","30","200"],"x":"Non vulnérable : 50 par levée de chute. Vulnérable : 100."},{"k":"bases","l":2,"q":"Combien coûte une chute de 1, vulnérable, non contrée ?","o":["100","50","200","300"],"x":"Vulnérable : 100 par levée de chute (non contré)."},{"k":"bases","l":2,"q":"Combien vaut une levée de trèfle ou de carreau au-delà de 6 ?","o":["20","30","40","10"],"x":"Mineures : 20 par levée. Majeures : 30. SA : 40 la première, puis 30."},{"k":"bases","l":3,"q":"Combien marque 6♥ non vulnérable, juste fait ?","o":["980","1430","920","680"],"x":"180 de levées + 300 de manche + 500 de prime de petit chelem = 980."},{"k":"bases","l":3,"q":"Combien marque 4♠ vulnérable, juste fait ?","o":["620","420","650","700"],"x":"120 de levées + 500 de prime de manche vulnérable = 620."},{"k":"bases","l":3,"q":"Combien coûte une chute de 1, non vulnérable, contrée ?","o":["100","50","200","300"],"x":"Contré non vulnérable : 100 pour la première levée de chute."},{"k":"bases","l":3,"q":"Combien coûte une chute de 1, vulnérable, contrée ?","o":["200","100","300","500"],"x":"Contré vulnérable : 200 pour la première levée de chute."},{"k":"bases","l":3,"q":"Combien marque 1♥ contré non vulnérable, juste fait ?","o":["160","60","110","130"],"x":"30 × 2 = 60, + 50 de prime de partielle, + 50 « d'insulte » = 160."},{"k":"bases","l":3,"q":"Combien marque 3SA +1 non vulnérable ?","o":["430","400","460","630"],"x":"400 pour le contrat + 30 pour la levée de mieux = 430."},{"k":"bases","l":3,"q":"Qui est le déclarant ?","o":["Le premier de la paire à avoir nommé la dénomination finale","Le joueur qui a fait la dernière enchère","Le donneur","Le joueur qui a le plus de points"],"x":"C'est le premier joueur de la paire gagnante à avoir nommé la couleur (ou SA) du contrat final."}];
+const FB_CONFIG={apiKey:"AIzaSyAKbMmWaqDhuwR63UnqW1iQiIXItXRyhRE",authDomain:"cadence-3698c.firebaseapp.com",projectId:"cadence-3698c",storageBucket:"cadence-3698c.firebasestorage.app",messagingSenderId:"1189601091",appId:"1:1189601091:web:b2d970e5b3ebd4e05099f6"};
+const KEY='tonybridge-v1',APP='TonyBridge',COL='tb_defis',UCOL='tb_usage';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=s=>esc(s).replace(/([♠♣])/g,'$1\uFE0E').replace(/([♥♦])/g,'<span class="r">$1\uFE0E</span>');
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>dk(new Date());
+const fdate=s=>pd(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const fmtT=ms=>{const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+pad(s%60)};
+const LV=['','Débutant','Intermédiaire','Confirmé'];
+const TYPES={encheres:'Enchères',entame:'Entame',carte:'Jeu de la carte',bases:'Bases & marque'};
+const TYPEK=['encheres','entame','carte','bases'];
+const TICO={encheres:'🗣️',entame:'🂠',carte:'🃏',bases:'📘'};
+/* ---------- état ---------- */
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.history=S.history||[];S.done=S.done||{};S.miss=S.miss||[];S.defis=S.defis||[];S.set=Object.assign({lvl:1,n:10,types:TYPEK.slice(),chrono:false},S.set||{});S.daily=S.daily||{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+/* ---------- hasard reproductible ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuf=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hashStr=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+/* ---------- cartes ---------- */
+const RK=['A','R','D','V','10','9','8','7','6','5','4','3','2'];const SU=['♠','♥','♦','♣'];const SUN=['pique','cœur','carreau','trèfle'];
+function deal(r){const d=shuf([...Array(52).keys()],r).slice(0,13),h=[[],[],[],[]];d.forEach(c=>h[Math.floor(c/13)].push(c%13));h.forEach(s=>s.sort((a,b)=>a-b));return h}
+function parseHand(str){return str.split('.').map(p=>{const o=[];let i=0;while(i<p.length){if(p.slice(i,i+2)==='10'){o.push(4);i+=2}else{o.push(RK.indexOf(p[i]));i++}}return o.sort((a,b)=>a-b)})}
+const hcp=h=>h.reduce((t,s)=>t+s.reduce((u,c)=>u+(c<4?4-c:0),0),0);
+const lens=h=>h.map(s=>s.length);
+const balanced=h=>{const l=lens(h);return Math.min(...l)>=2&&l.filter(x=>x===2).length<=1};
+const card=(s,c)=>RK[c]+SU[s];
+/* ---------- générateurs (cas sans ambiguïté uniquement) ---------- */
+function opts4(right,pool,r){const w=shuf(pool.filter(x=>x!==right),r).slice(0,3);const o=shuf([right,...w],r);return{o,ans:o.indexOf(right)}}
+function gPoints(r){const h=deal(r),p=hcp(h);const c=new Set([p]);const d=shuf([-3,-2,-1,1,2,3],r);for(const x of d){if(c.size>=4)break;if(p+x>=0)c.add(p+x)}const o=shuf([...c].map(String),r);
+  return{k:'bases',l:1,q:'Combien de points d’honneur (H) dans cette main ?',h,o,ans:o.indexOf(String(p)),x:`As = 4, Roi = 3, Dame = 2, Valet = 1. Total : ${p} H.`}}
+function gOpen(r){for(let t=0;t<800;t++){const h=deal(r),p=hcp(h),[s,he,d,c]=lens(h),bal=balanced(h),mx=Math.max(s,he,d,c);let a=null,x='',l=1;
+  if(p<=9){if(mx<=5){a='Passe';x=`${p} H seulement : on passe. Il faut en principe 12 H pour ouvrir.`}}
+  else if(p>=13&&p<=21&&mx<=6){
+    if(bal&&p>=15&&p<=17){if(s<5&&he<5){a='1SA';x=`${p} H et main régulière sans majeure cinquième : 1SA montre 15 à 17 H.`}}
+    else if(bal&&p>=20){if(s<5&&he<5){a='2SA';x=`${p} H réguliers : l'ouverture de 2SA montre 20-21 H.`}}
+    else if(p<=19){const sixfive=mx===6&&[s,he,d,c].includes(5);
+      if(!sixfive){if(s>=5||he>=5){if(Math.max(d,c)>Math.max(s>=5?s:0,he>=5?he:0)){}else if(s>=5&&s>=he){a='1♠';x=`${p} H et ${s} piques : on ouvre de 1 dans la majeure cinquième${he>=5?' (5-5 en majeures : on ouvre de la plus chère, 1♠)':''}.`}else{a='1♥';x=`${p} H et ${he} cœurs : on ouvre de 1 dans la majeure cinquième.`}}
+      else{l=2;if(d>c){a='1♦';x=`${p} H sans majeure cinquième : on ouvre de la mineure la plus longue, 1♦.`}else if(c>d){a='1♣';x=`${p} H sans majeure cinquième : on ouvre de la mineure la plus longue, 1♣.`}else if(d===4||d===5){a='1♦';x=`${p} H sans majeure cinquième, mineures ${d}-${c} : en SEF, avec 4-4 (ou 5-5) en mineures, on ouvre de 1♦.`}else if(d===3){a='1♣';x=`${p} H sans majeure cinquième, 3-3 en mineures : on ouvre de 1♣.`}}
+      if(a&&bal&&p>=18)x+=' Avec 18-19 H réguliers, on ouvre d’une couleur et on redira 2SA.'}}}
+  if(a){const {o,ans}=opts4(a,['Passe','1♣','1♦','1♥','1♠','1SA','2SA','2♣'],r);return{k:'encheres',l,q:'Tu es donneur. Que dis-tu ?',h,seq:['S',['?']],o,ans,x}}}
+  return gPoints(r)}
+function gResp(r){for(let t=0;t<800;t++){const h=deal(r),p=hcp(h),[s,he,d,c]=lens(h),bal=balanced(h);if(p>15)continue;let a=null,x='';
+  if((he>=5||s>=5)&&!(he>=5&&s>=5)&&Math.max(d,c)<=5&&Math.max(he,s)<=6){const M=he>=5?'h':'s',other=M==='h'?s:he;if(other>=4)continue;a=M==='h'?'2♦':'2♥';x=M==='h'?`${he} cœurs : Texas 2♦. Le partenaire dira 2♥ et c'est lui, la main forte, qui jouera.`:`${s} piques : Texas 2♥. Le partenaire dira 2♠ et c'est lui, la main forte, qui jouera.`}
+  else if(he<5&&s<5){if(p>=8&&(he===4||s===4)){a='2♣';x=`${p} H avec 4 cartes à ${he===4&&s===4?'cœur et à pique':he===4?'cœur':'pique'} : Stayman 2♣ pour chercher un fit 4-4 en majeure.`}
+    else if(he<4&&s<4&&Math.max(d,c)<=5){if(p<=7){a='Passe';x=`${p} H sans majeure : même face à 17 H, la manche est hors d'atteinte. On passe.`}else if(bal&&p<=9){a='2SA';x=`${p} H réguliers sans majeure quatrième : 2SA invite à la manche. Le partenaire passe avec 15, dit 3SA avec 16-17.`}else if(bal&&p>=10){a='3SA';x=`${p} H réguliers sans majeure quatrième : 3SA directement, la ligne a au moins 25 points.`}}}
+  if(a){const {o,ans}=opts4(a,['Passe','2♣','2♦','2♥','2SA','3SA'],r);return{k:'encheres',l:2,q:'Ton partenaire ouvre de 1SA. Que réponds-tu ?',h,seq:['N',['1SA','Passe','?']],o,ans,x}}}
+  return gPoints(r)}
+function gLead(r){for(let t=0;t<1500;t++){const h=deal(r),l=lens(h),i=l.indexOf(5);if(i<0||l.filter(x=>x>=5).length!==1||Math.max(...l)>5)continue;const su=h[i];
+  if(su[1]-su[0]===1||su[2]-su[1]===1)continue;if(su[0]<=1&&su[1]<=2)continue;
+  const right=card(i,su[3]),others=[0,1,2,3].filter(j=>j!==i&&h[j].length);const oj=others[Math.floor(r()*others.length)];
+  const pool=[card(i,su[0]),card(i,su[4]),card(oj,h[oj][0])].filter((v,k,a)=>v!==right&&a.indexOf(v)===k);if(pool.length<3)continue;
+  const o=shuf([right,...pool],r);return{k:'entame',l:1,q:'Tu es Ouest. Contrat 3SA joué par Sud. Quelle carte entames-tu ?',h,hl:'Ta main (Ouest)',seq:['S',['1SA','Passe','3SA','Passe','Passe','Passe']],o,ans:o.indexOf(right),x:`Contre SA, sans séquence, on entame la 4e meilleure de la couleur la plus longue : ${su.map(c=>RK[c]).join(' ')} à ${SUN[i]}, la 4e est le ${RK[su[3]]}.`}}
+  return gPoints(r)}
+function gTricks(r){for(let t=0;t<500;t++){const ln=ri(r,1,5),ls=ri(r,1,4);if(ln+ls<4||ln+ls>9)continue;const cs=shuf([...Array(13).keys()],r).slice(0,ln+ls);if(!cs.includes(0))continue;
+  const N=cs.slice(0,ln).sort((a,b)=>a-b),Sd=cs.slice(ln).sort((a,b)=>a-b),all=cs.slice().sort((a,b)=>a-b);let k=0;while(all.includes(k))k++;const L=Math.max(ln,ls),tr=Math.min(k,L);
+  const su=ri(r,0,3),set=new Set([tr]);for(const d of shuf([-2,-1,1,2,3],r)){if(set.size>=4)break;if(tr+d>=0&&tr+d<=6)set.add(tr+d)}const o=shuf([...set].map(String),r);
+  return{k:'carte',l:k>L?2:1,q:'Combien de levées sûres dans cette couleur (sans impasse ni affranchissement) ?',combo:[['Nord',su,N],['Sud',su,Sd]],o,ans:o.indexOf(String(tr)),
+    x:`La ligne possède ${k} honneur${k>1?'s':''} maître${k>1?'s':''} d'affilée (${all.slice(0,k).map(c=>RK[c]).join(' ')||'aucun'})${k>L?`, mais la main la plus longue n'a que ${L} carte${L>1?'s':''} : on ne peut pas faire plus de ${L} levée${L>1?'s':''}`:''}. Levées sûres : ${tr}.`}}
+  return gPoints(r)}
+const GEN={bases:[gPoints],encheres:[gOpen,gOpen,gResp],entame:[gLead],carte:[gTricks]};
+/* ---------- composition d'une partie ---------- */
+function fromItem(i,r){const it=ITEMS[i],o=shuf(it.o,r);return{id:'a'+i,k:it.k,l:it.l,q:it.q,h:it.h?parseHand(it.h):null,hl:it.k==='entame'?'Ta main (Ouest)':null,seq:it.seq,o,ans:o.indexOf(it.o[0]),x:it.x}}
+function genQuiz(cfg){const r=rng(cfg.seed),lvl=cfg.lvl,n=cfg.n,types=(cfg.types&&cfg.types.length?cfg.types:TYPEK).filter(t=>TYPEK.includes(t));
+  const okL=l=>lvl===1?l===1:lvl===2?l<=2:l>=2;
+  const pools={};TYPEK.forEach(k=>{let p=shuf(ITEMS.map((x,i)=>i).filter(i=>ITEMS[i].k===k&&okL(ITEMS[i].l)),r);if(cfg.fresh)p=p.filter(i=>!S.done['a'+i]).concat(p.filter(i=>S.done['a'+i]));pools[k]=p});
+  const seq=[];while(seq.length<n)seq.push(...shuf(types,r));seq.length=n;
+  return seq.map(k=>{const p=pools[k],g=GEN[k];const useItem=p.length&&(r()<.6||k==='bases'&&r()<.8);if(useItem)return fromItem(p.shift(),r);const q=g[Math.floor(r()*g.length)](r);return q})}
+/* ---------- utilitaires d'interface ---------- */
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function openSheet(h){const s=$('#sheet');s.innerHTML='<div class="box" role="dialog" aria-modal="true">'+h+'</div>';s.hidden=false}
+function closeSheet(){const s=$('#sheet');s.hidden=true;s.innerHTML='';if(liveUnsub){liveUnsub();liveUnsub=null}}
+let ASH=[];
+function actionSheet(title,msg,acts){openSheet(`<div class="grab"></div><div style="text-align:center;padding:6px 6px 14px"><b class="serif" style="font-size:20px">${esc(title)}</b>${msg?`<p class="sub" style="margin-top:6px">${esc(msg)}</p>`:''}</div><div class="acts">${acts.map((a,i)=>`<button class="btn ${a.d?'':'t'} w" data-act="asheet" data-i="${i}" ${a.d?'style="background:var(--bad)"':''}>${esc(a.label)}</button>`).join('')}<button class="btn t w" data-act="close">Annuler</button></div>`);ASH=acts}
+const lt=(t,p)=>`<div class="lt"><h1>${esc(t)}</h1>${p?`<p>${p}</p>`:''}</div>`;
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+const ICON={jouer:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M14 7.5l4.6 1.3a1.5 1.5 0 011 1.8L16.6 21"/><path d="M8.5 9.5c-1.6 1.6-2.2 2.6-2.2 3.4a1.3 1.3 0 002.2.9 1.3 1.3 0 002.2-.9c0-.8-.6-1.8-2.2-3.4z"/></svg>',defis:'<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>',revoir:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>',progres:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'};
+const TABS=[['jouer','Jouer'],['defis','Défis'],['revoir','À revoir'],['progres','Progrès']];
+let cur='jouer';
+function route(){const h=(location.hash||'').slice(1);if(!$('#sheet').hidden)closeSheet();
+  const m=h.match(/^defi-([A-Z0-9]{6})$/i);
+  if(m){const code=m[1].toUpperCase();history.replaceState(null,'','#defis');cur='defis';render();if(needInstallFirst()&&!S.defis.some(d=>d.code===code))installSheet(code);else joinFlow(code);return}
+  if(h==='installer'){history.replaceState(null,'','#jouer');cur='jouer';render();setTimeout(()=>installSheet(),200);return}
+  cur=h==='admin'?'admin':TABS.some(t=>t[0]===h)?h:'jouer';render()}
+function render(){const v={jouer:vJouer,defis:vDefis,revoir:vRevoir,progres:vProgres,admin:vAdmin}[cur];$('#main').innerHTML=v();$('#ntitle').textContent=cur==='admin'?'Statistiques':TABS.find(t=>t[0]===cur)[1];
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${k===cur?'on':''}" ${k===cur?'aria-current="page"':''}>${ICON[k]}${l}${k==='revoir'&&S.miss.length?`<span class="bdg">${S.miss.length>99?'99+':S.miss.length}</span>`:''}</a>`).join('');onScroll()}
+function onScroll(){$('#nav').classList.toggle('sc',scrollY>36)}
+addEventListener('scroll',onScroll,{passive:true});
+/* ---------- rendu des exercices ---------- */
+function handHTML(h){return `<div class="hand">${h.map((s,i)=>`<div><span class="su ${i===1||i===2?'r':''}">${SU[i]}\uFE0E</span><span class="cd">${s.length?s.map(c=>RK[c]).join(' '):'—'}</span></div>`).join('')}</div>`}
+function aucHTML(seq){const [dealer,bids]=seq,cols=['O','N','E','S'],st=cols.indexOf(dealer),cells=Array(st).fill('').concat(bids);const rows=[];for(let i=0;i<cells.length;i+=4)rows.push(cells.slice(i,i+4));
+  return `<table class="auc"><tr>${cols.map(c=>`<th class="${c==='S'?'me':''}">${{O:'Ouest',N:'Nord',E:'Est',S:'Sud'}[c]}</th>`).join('')}</tr>${rows.map(r=>`<tr>${[0,1,2,3].map(j=>{const b=r[j]||'';return b==='?'?'<td class="q"><span>?</span></td>':`<td>${col(b)}</td>`}).join('')}</tr>`).join('')}</table>`}
+function comboHTML(cb){return `<div class="combo">${cb.map(([who,su,cs])=>`<div><b>${who}</b><span><span class="${su===1||su===2?'r':''}">${SU[su]}\uFE0E</span> ${cs.length?cs.map(c=>RK[c]).join(' '):'—'}</span></div>`).join('')}</div>`}
+function qBody(q){let h='';if(q.seq)h+=`<div class="paper"><div class="lbl"><span>Enchères</span>${q.k==='entame'?'<span>Tu es Ouest</span>':'<span>Tu es Sud</span>'}</div>${aucHTML(q.seq)}</div>`;
+  if(q.h)h+=`<div class="paper"><div class="lbl"><span>${esc(q.hl||'Ta main')}</span><span class="num">${hcp(q.h)} H</span></div>${handHTML(q.h)}</div>`;
+  if(q.combo)h+=`<div class="paper">${comboHTML(q.combo)}</div>`;return h}
+/* ---------- vue Jouer ---------- */
+function fanHTML(){const cs=[['A','♠',''],['R','♥','r'],['D','♦','r'],['V','♣','']];return `<div class="fan">${cs.map((c,i)=>`<i class="${c[2]}" style="transform:rotate(${-24+i*16}deg)">${c[0]}<small style="font-size:18px">${c[1]}</small></i>`).join('')}</div>`}
+function vJouer(){const s=S.set,dd=S.daily[today()],live=S.defis.filter(d=>dStatus(d).k==='live');
+  return lt(APP,'Quiz et entraînement au bridge · SEF')+installBanner()+
+  `<div class="cols"><div>
+  <div class="hero felt">${fanHTML()}<div class="in"><p class="k">Partie rapide · ${s.n} exercices</p><h3>${LV[s.lvl]}${s.chrono?' · chrono':''}</h3><span style="opacity:.88;font-size:14px">${s.types.map(t=>TYPES[t]).join(' · ')}</span></div><button class="go" data-act="play" aria-label="Lancer la partie">${PLAY}</button></div>
+  <p class="sec">Réglages de la partie</p><div class="group">
+   <div class="cell" style="display:block"><span class="sub" style="margin-bottom:8px">Niveau</span><div class="seg" role="group" aria-label="Niveau">${[1,2,3].map(l=>`<button class="${s.lvl===l?'on':''}" aria-pressed="${s.lvl===l}" data-act="setlvl" data-v="${l}">${LV[l]}</button>`).join('')}</div><span class="sub" style="margin-top:8px">${['','Ouvertures, réponses simples, points et règles du jeu.','Stayman, Texas, interventions, maniements classiques, marque.','Conventions (Blackwood, Michaels, Roudi), probabilités, marque contrée.'][s.lvl]}</span></div>
+   <div class="cell" style="display:block"><span class="sub" style="margin-bottom:8px">Thèmes</span><div class="chips">${TYPEK.map(t=>`<button class="${s.types.includes(t)?'on':''}" aria-pressed="${s.types.includes(t)}" data-act="settype" data-v="${t}">${TYPES[t]}</button>`).join('')}</div></div>
+   <div class="cell"><span class="sp">Nombre d’exercices</span><div class="seg" style="width:170px">${[10,15,20].map(n=>`<button class="${s.n===n?'on':''}" aria-pressed="${s.n===n}" data-act="setn" data-v="${n}">${n}</button>`).join('')}</div></div>
+   <label class="cell"><span class="sp">Contre la montre<span class="sub">30 s par exercice, bonus si tu réponds vite</span></span><input type="checkbox" class="switch" data-act="setchrono" ${s.chrono?'checked':''}></label>
+  </div>
+  <button class="btn w" data-act="play" style="margin-top:14px">Jouer</button>
+  </div><div>
+  <p class="sec">Quiz du jour</p>
+  <div class="hero daily"><div class="in"><p class="k">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><h3>${dd?dd.score+' points':'10 exercices, les mêmes pour tous'}</h3><span style="opacity:.85;font-size:14px">${dd?dd.ok+'/10 bonnes réponses · reviens demain !':'Niveau intermédiaire, une seule tentative'}</span></div>${dd?'':`<button class="go" data-act="daily" aria-label="Jouer le quiz du jour">${PLAY}</button>`}</div>
+  ${live.length?`<p class="sec">Défis en cours</p><div class="group">${live.map(d=>`<button class="cell" data-act="dopen" data-code="${d.code}"><span class="gic">${ICON.defis}</span><span class="sp">${esc(d.name)}<span class="sub">${esc(dTypeName(d))} · ${esc(dStatus(d).txt)}</span></span>${d.rank?`<span class="val num">${d.rank}<sup>${d.rank===1?'er':'e'}</sup>/${d.np}</span>`:''}<span class="chev"></span></button>`).join('')}</div>`:''}
+  ${S.miss.length?`<p class="sec">À revoir</p><button class="group cell" data-act="tab" data-v="revoir" style="border-radius:14px"><span class="gic">${ICON.revoir}</span><span class="sp">${S.miss.length} exercice${S.miss.length>1?'s':''} raté${S.miss.length>1?'s':''}<span class="sub">Rejoue-les jusqu’à les réussir</span></span><span class="chev"></span></button>`:''}
+  <button class="cell group" data-act="share" style="border-radius:14px;margin-top:12px"><span class="gic">${SHAREI}</span><span class="sp">Partager ${APP}<span class="sub">Envoie le lien : l’installation est guidée</span></span><span class="chev"></span></button>
+  </div></div>`}
+/* ---------- partie ---------- */
+let QZ=null;const LIM=30000;
+function startQuiz(cfg,ctx,qs){qs=qs||genQuiz(cfg);if(!qs.length){toast('Aucun exercice à jouer');return}QZ={cfg,ctx:ctx||{},qs,i:0,score:0,ok:0,tot:0,res:[],chrono:!!cfg.chrono,ans:null,t0:0,tm:null};$('#quiz').hidden=false;document.body.style.overflow='hidden';drawQ()}
+function drawQ(){const q=QZ.qs[QZ.i],n=QZ.qs.length;clearInterval(QZ.tm);QZ.ans=null;QZ.t0=performance.now();const long=q.o.some(o=>o.length>8);
+  $('#quiz').innerHTML=`<div class="qtop"><button class="qx" data-act="qquit" aria-label="Quitter">×</button><div class="qprog"><i style="width:${QZ.i/n*100}%"></i></div><b class="qsc num">${QZ.score}</b></div>
+  <div class="qstage"><div class="qmeta"><span>Exercice ${QZ.i+1}/${n}</span><span>${esc(TYPES[q.k])} · ${LV[q.l]||''}</span></div>
+  ${qBody(q)}<h2 class="qq">${col(q.q)}</h2>
+  ${QZ.chrono?'<div class="tbar" id="tbar"><i style="width:100%"></i></div>':''}
+  <div class="opts ${long?'long':''}">${q.o.map((o,j)=>`<button class="opt" data-act="ans" data-i="${j}">${col(o)}</button>`).join('')}</div>
+  <div id="after"></div></div>`;
+  $('#quiz').scrollTop=0;if(QZ.chrono)QZ.tm=setInterval(tick,100)}
+function tick(){if(!QZ||QZ.ans!=null)return;const el=performance.now()-QZ.t0,p=Math.max(0,1-el/LIM),b=$('#tbar');if(b){b.firstChild.style.width=p*100+'%';b.classList.toggle('low',p<.25)}if(el>=LIM)answer(-1)}
+const qKey=q=>q.id||(q.k+'|'+q.q+'|'+(q.h?q.h.map(s=>s.join(',')).join('/'):'')+'|'+(q.combo?JSON.stringify(q.combo):''));
+function answer(j){if(!QZ||QZ.ans!=null)return;const q=QZ.qs[QZ.i];clearInterval(QZ.tm);
+  const el=Math.min(performance.now()-QZ.t0,QZ.chrono?LIM:180000),ok=j===q.ans;QZ.ans=j;QZ.tot+=el;
+  const pts=ok?(QZ.chrono?50+Math.round(50*Math.max(0,1-el/LIM)):100):0;QZ.score+=pts;if(ok)QZ.ok++;
+  QZ.res.push({k:q.k,id:q.id||null,l:q.l,ok:ok?1:0,pts});
+  if(q.id){const d=S.done[q.id]=S.done[q.id]||{n:0,ok:0};d.n++;if(ok)d.ok++}
+  const key=qKey(q);S.miss=S.miss.filter(m=>qKey(m.q)!==key);if(!ok)S.miss.unshift({q,ts:Date.now()});S.miss=S.miss.slice(0,100);
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.add(k===q.ans?'ok':k===j?'ko':'dim')});
+  $('.qsc').textContent=QZ.score;$('.qprog i').style.width=((QZ.i+1)/QZ.qs.length*100)+'%';
+  const last=QZ.i===QZ.qs.length-1;
+  $('#after').innerHTML=`<div class="expl"><span class="v" style="color:${ok?'#1f8a43':'#c72a1d'}">${ok?'+'+pts:j<0?'Temps écoulé':'Raté'}</span><b>${ok?'Bonne réponse':'Réponse : '+col(q.o[q.ans])}</b><p>${col(q.x)}</p></div><button class="btn ${last?'gold':''} w" data-act="next" style="margin-top:12px">${last?'Voir mon résultat':'Suivant'}</button>`;
+  setTimeout(()=>{const a=$('#after');if(a)a.scrollIntoView({behavior:'smooth',block:'nearest'})},80)}
+function nextQ(){QZ.i++;if(QZ.i<QZ.qs.length)drawQ();else finish()}
+function finish(abandon){const z=QZ,n=z.qs.length;clearInterval(z.tm);
+  const g={d:today(),ts:Date.now(),lvl:z.cfg.lvl,n:z.res.length?n:0,ok:z.ok,score:z.score,time:Math.round(z.tot),chrono:z.chrono,r:z.res.map(x=>[x.k,x.ok,x.id||'',x.l||1])};g.n=n;
+  if(z.ctx.defi)g.defi=z.ctx.defi;if(z.ctx.daily)g.daily=1;if(z.ctx.review)g.review=1;if(abandon)g.ab=1;
+  if(z.res.length)S.history.unshift(g);S.history=S.history.slice(0,400);
+  if(z.ctx.daily)S.daily[today()]={score:z.score,ok:z.ok};
+  let dd=null;if(z.ctx.defi){dd=S.defis.find(d=>d.code===z.ctx.defi);if(dd&&!dd.my){dd.my={score:z.score,time:Math.round(z.tot),ok:z.ok,n}}}
+  save();pushAll();usageKick();
+  if(abandon){closeQuiz();return}
+  const pct=z.ok/n,title=pct===1?'Grand chelem !':pct>=.8?'Petit chelem':pct>=.6?'Manche gagnée':pct>=.4?'Partielle':'Chute… on rejoue ?';
+  $('#quiz').innerHTML=`<div class="qtop"><button class="qx" data-act="qclose" aria-label="Fermer">×</button><span class="sp"></span></div><div class="qstage res">
+  <div class="medal">${z.ok}/${n}</div><h2>${title}</h2><div class="big num">${z.score}</div><p style="margin:0;color:rgba(241,246,242,.75)">points · ${fmtT(z.tot)}</p>
+  ${dd?`<p style="color:#f3dc9b;font-weight:600">Score envoyé au défi « ${esc(dd.name)} »</p>`:''}
+  <div class="rl">${z.res.map((x,k)=>{const q=z.qs[k];return `<div class="rr"><span class="mk ${x.ok?'y':'n'}">${x.ok?'✓':'✗'}</span><span class="sp">${col(q.q.length>70?q.q.slice(0,68)+'…':q.q)}<span class="s">${esc(TYPES[x.k])} · réponse ${col(q.o[q.ans])}</span></span><b class="num">${x.pts?'+'+x.pts:''}</b></div>`}).join('')}</div>
+  <div class="acts" style="margin-top:6px">${dd?`<button class="btn gold w" data-act="qdefi" data-code="${dd.code}">Voir le podium</button>`:''}${z.ctx.defi||z.ctx.daily?'':'<button class="btn w" data-act="replay">Rejouer</button>'}${S.miss.length&&!z.ctx.review?`<button class="btn t w" data-act="review">Revoir mes erreurs (${S.miss.length})</button>`:''}<button class="btn t w" data-act="sharescore">Partager mon score</button><button class="btn t w" data-act="qclose">Terminer</button></div></div>`;
+  $('#quiz').scrollTop=0}
+function closeQuiz(){clearInterval(QZ&&QZ.tm);QZ=null;$('#quiz').hidden=true;$('#quiz').innerHTML='';document.body.style.overflow='';render()}
+function startReview(){if(!S.miss.length){toast('Aucune erreur à revoir, bravo !');return}const r=rng(Date.now()&0xffffffff);const qs=S.miss.slice(0,10).map(m=>{const q=JSON.parse(JSON.stringify(m.q));const right=q.o[q.ans];q.o=shuf(q.o,r);q.ans=q.o.indexOf(right);return q});startQuiz({seed:1,lvl:S.set.lvl,n:qs.length,chrono:false},{review:1},qs)}
+/* ---------- à revoir ---------- */
+function vRevoir(){const L=S.miss;
+  if(!L.length)return lt('À revoir','')+`<div class="group"><div class="empty"><div style="font-size:44px">🎯</div><h2>Aucune erreur en attente</h2><p>Les exercices que tu rates arrivent ici. Rejoue-les jusqu’à les réussir : ils disparaissent dès que tu trouves la bonne réponse.</p><button class="btn" data-act="play">Jouer une partie</button></div></div>`;
+  return lt('À revoir',`${L.length} exercice${L.length>1?'s':''} raté${L.length>1?'s':''}. Réussis-les pour les faire disparaître.`)+`<button class="btn w" data-act="review" style="margin-bottom:6px">Rejouer ${Math.min(10,L.length)} erreur${L.length>1?'s':''}</button>
+  <p class="sec">Liste</p><div class="group">${L.map((m,i)=>`<button class="cell" data-act="seemiss" data-i="${i}"><span class="gic">${TICO[m.q.k]||'•'}</span><span class="sp">${col(m.q.q.length>80?m.q.q.slice(0,78)+'…':m.q.q)}<span class="sub">${esc(TYPES[m.q.k])} · ${LV[m.q.l]||''}</span></span><span class="chev"></span></button>`).join('')}</div>
+  <button class="lnk d" data-act="clearmiss" style="width:100%;margin-top:10px">Vider la liste</button>`}
+function missSheet(i){const q=S.miss[i].q;openSheet(`<div class="grab"></div><div class="sh"><span></span><b>${esc(TYPES[q.k])}</b><button class="lnk b" data-act="close">OK</button></div><div class="felt" style="border-radius:16px;padding:14px;display:grid;gap:12px">${qBody(q)}<h2 class="qq" style="color:#fff;font-size:19px">${col(q.q)}</h2></div><div class="group" style="margin-top:14px"><div class="cell" style="display:block"><b>Réponse : ${col(q.o[q.ans])}</b><span class="sub" style="margin-top:6px;font-size:15px;line-height:1.45">${col(q.x)}</span></div></div>`)}
+/* ---------- progrès ---------- */
+function vProgres(){const H=S.history.filter(h=>!h.ab),N=H.length;
+  const dataSec=`<p class="sec">Données</p><div class="group"><label class="cell"><span class="sp">Pseudo pour les défis</span><input class="rin" data-act="pseudo" value="${esc(S.pseudo||'')}" placeholder="Ton pseudo" maxlength="24"></label>${isStandalone()?'':`<button class="cell" data-act="install"><span class="sp">Installer l’app sur l’écran d’accueil</span><span class="chev"></span></button>`}<label class="cell"><span class="sp">Statistiques anonymes<span class="sub">Aide à améliorer l’app : nombre de parties, réussite, plateforme. Aucune donnée personnelle.</span></span><input type="checkbox" class="switch" data-act="stats" ${S.noStats?'':'checked'}></label><button class="cell" data-act="reset" style="color:var(--bad)">Effacer mes scores</button></div>`;
+  if(!N)return lt('Progrès','')+`<div class="group"><div class="empty"><h2>Aucune partie pour l’instant</h2><p>Lance ta première partie : ta réussite par thème et ton historique apparaîtront ici.</p><button class="btn" data-act="play">Jouer</button></div></div>`+dataSec;
+  const all=H.flatMap(h=>h.r||[]),okp=all.length?Math.round(all.filter(x=>x[1]).length/all.length*100):0,best=Math.max(...H.map(h=>h.score));
+  const byT=TYPEK.map(k=>{const l=all.filter(x=>x[0]===k);return{k,n:l.length,p:l.length?l.filter(x=>x[1]).length/l.length:0}});
+  const byL=[1,2,3].map(l=>{const a=all.filter(x=>(x[3]||1)===l);return{l,n:a.length,p:a.length?a.filter(x=>x[1]).length/a.length:0}});
+  const done=Object.keys(S.done).length;
+  const days=[...Array(14)].map((_,i)=>{const k=dk(addD(new Date(),i-13));return{k,n:H.filter(h=>h.d===k).reduce((s,h)=>s+h.score,0)}}),mx=Math.max(1,...days.map(d=>d.n));
+  return lt('Progrès','Ta réussite et ton historique')+`<div class="cols"><div>
+  <div class="group tiles"><div><b class="num">${N}</b><span>partie${N>1?'s':''}</span></div><div><b class="num">${okp}%</b><span>bonnes réponses</span></div><div><b class="num">${best}</b><span>meilleur score</span></div></div>
+  <p class="sec">Points par jour · 14 jours</p><div class="group" style="padding:14px 12px 10px"><div style="display:flex;align-items:flex-end;gap:4px;height:110px">${days.map((d,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:10px;color:var(--mute)" title="${d.k} : ${d.n} points"><i style="display:block;width:100%;max-width:22px;border-radius:4px;min-height:3px;height:${d.n/mx*80}%;background:${d.n?'var(--tint)':'var(--fill)'}"></i>${i%2?'':pd(d.k).getDate()}</div>`).join('')}</div></div>
+  <p class="sec">Réussite par thème</p><div class="group">${byT.map(t=>`<div class="cell"><span style="width:140px;font-size:15px">${TYPES[t.k]}</span><span class="sp meter"><i style="width:${t.p*100}%;background:${t.n&&t.p>=.7?'var(--ok)':t.n&&t.p<.4?'var(--bad)':'var(--tint)'}"></i></span><b class="num" style="width:48px;text-align:right">${t.n?Math.round(t.p*100)+'%':'—'}</b></div>`).join('')}</div>
+  <p class="sec">Réussite par niveau</p><div class="group">${byL.map(t=>`<div class="cell"><span style="width:140px;font-size:15px">${LV[t.l]}</span><span class="sp meter"><i style="width:${t.p*100}%"></i></span><b class="num" style="width:48px;text-align:right">${t.n?Math.round(t.p*100)+'%':'—'}</b></div>`).join('')}</div>
+  <div class="group" style="margin-top:12px"><div class="cell"><span class="sp">Exercices rédigés déjà vus</span><b class="num">${done} / ${ITEMS.length}</b></div></div>
+  </div><div><p class="sec">Historique</p><div class="group">${H.slice(0,40).map(h=>{const d=h.defi&&S.defis.find(x=>x.code===h.defi);return `<div class="cell"><span class="sp">${h.daily?'Quiz du jour':h.review?'Révision des erreurs':d?'Défi « '+esc(d.name)+' »':'Partie '+LV[h.lvl].toLowerCase()}${h.chrono?' · chrono':''}<span class="sub">${new Date(h.ts).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})} · ${h.ok}/${h.n} · ${fmtT(h.time)}</span></span><b class="num serif" style="font-size:20px;color:var(--tint)">${h.score}</b></div>`}).join('')}</div>
+  ${dataSec}</div></div>`}
+/* ---------- défis (Firebase) ---------- */
+let fbP=null,liveUnsub=null,draft=null,fbUid=null;
+function fb(){if(fbP)return fbP;const ld=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('net'));document.head.appendChild(s)});const V='https://www.gstatic.com/firebasejs/10.12.2/';
+  fbP=(window.firebase?Promise.resolve():ld(V+'firebase-app-compat.js').then(()=>Promise.all([ld(V+'firebase-auth-compat.js'),ld(V+'firebase-firestore-compat.js')]))).then(async()=>{if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);const auth=firebase.auth();let u=await new Promise(r=>{const off=auth.onAuthStateChanged(x=>{off();r(x)})});if(!u){await auth.signInAnonymously();u=auth.currentUser}return{uid:u.uid,fs:firebase.firestore()}}).catch(e=>{fbP=null;throw e});return fbP}
+const DT={same:{ico:'🃏',n:'Même quiz pour tous',h:'Tout le monde reçoit les mêmes exercices dans le même ordre. Une seule tentative : le meilleur score gagne, puis le plus rapide.'},chrono:{ico:'⏱️',n:'Contre la montre',h:'Même quiz pour tous, 30 secondes par exercice. Plus tu réponds vite, plus tu gagnes de points.'},periode:{ico:'📅',n:'Cumul sur une période',h:'Chaque partie jouée pendant la période rapporte ses points. Celui qui en cumule le plus gagne.'}};
+const dTypeName=d=>DT[d.type]?DT[d.type].n:'Défi';
+function dStatus(d){const t=today();if(t<d.start)return{k:'soon',txt:'commence le '+fdate(d.start)};if(t>d.end)return{k:'done',txt:'terminé le '+fdate(d.end)};const left=Math.round((pd(d.end)-pd(t))/864e5);return{k:'live',txt:left===0?'dernier jour':'encore '+(left+1)+' jours'}}
+const code6=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+const PAL=['#0d6a4a','#c2410c','#0e7490','#7c3aed','#be123c','#2343c4','#a16207','#475569'];
+const avc=s=>PAL[hashStr(s)%PAL.length];
+function periodTotal(d){const H=S.history.filter(h=>!h.ab&&!h.review&&h.d>=d.start&&h.d<=d.end);return{score:H.reduce((s,h)=>s+h.score,0),games:H.length,ok:H.reduce((s,h)=>s+h.ok,0),n:H.reduce((s,h)=>s+h.n,0),time:H.reduce((s,h)=>s+h.time,0)}}
+function myEntry(d){if(d.type==='periode'){const p=periodTotal(d);return{played:p.games>0,...p}}const m=d.my;return m?{played:true,score:m.score,time:m.time,ok:m.ok,n:m.n,games:1}:{played:false,score:0,time:0,ok:0,n:0,games:0}}
+async function pushDefi(d){const e=myEntry(d),sig=JSON.stringify(e)+'|'+(S.pseudo||'');if(d.pushed===sig)return;try{const {uid,fs}=await fb();await fs.collection(COL).doc(d.code).collection('players').doc(uid).set({name:(S.pseudo||'Anonyme').slice(0,24),...e,at:Date.now()});d.pushed=sig;save()}catch(err){}}
+function pushAll(){S.defis.forEach(d=>{if(dStatus(d).k!=='soon'||d.type!=='periode')pushDefi(d)})}
+addEventListener('online',pushAll);
+function vDefis(){const L=S.defis.slice().sort((a,b)=>({live:0,soon:1,done:2}[dStatus(a).k]-{live:0,soon:1,done:2}[dStatus(b).k])||String(b.start).localeCompare(a.start));
+  return lt('Défis','Affronte tes partenaires de club et grimpe sur le podium')+`<div class="row" style="margin-bottom:6px"><button class="btn sp" data-act="newdefi">Créer un défi</button><button class="btn t sp" data-act="joincode">Rejoindre avec un code</button></div>`+
+  (L.length?`<p class="sec">Mes défis</p><div class="group">${L.map(d=>{const st=dStatus(d);return `<button class="cell" data-act="dopen" data-code="${d.code}"><span class="gic">${ICON.defis}</span><span class="sp">${esc(d.name)}<span class="sub">${esc(dTypeName(d))} · ${LV[d.lvl]}${d.type!=='periode'?' · '+d.n+' exercices':''}</span><span class="pill ${st.k}" style="margin-top:5px">${esc(st.txt)}</span></span>${d.rank?`<span class="val num">${d.rank}<sup>${d.rank===1?'er':'e'}</sup>/${d.np}</span>`:''}<span class="chev"></span></button>`}).join('')}</div>`
+  :`<div class="group" style="margin-top:14px"><div class="empty"><div style="font-size:44px">🏆</div><h2>Aucun défi pour l’instant</h2><p>Crée un défi, envoie le lien à tes partenaires : chacun joue de son côté et le podium se met à jour en direct.</p></div></div>`)}
+let PTHEN=null;
+function pseudoSheet(then){openSheet(`<div class="grab"></div><div class="sh"><button class="lnk" data-act="close">Annuler</button><b>Ton pseudo</b><button class="lnk b" data-act="pseudook">OK</button></div><p class="sub" style="margin:0 6px 12px">C’est le nom que verront tes amis sur le podium.</p><div class="group"><label class="cell"><input class="full" id="pseudo" maxlength="24" placeholder="Ex. Tony" value="${esc(S.pseudo||'')}" autocomplete="nickname"></label></div>`);PTHEN=then;setTimeout(()=>{const i=$('#pseudo');if(i)i.focus()},300)}
+function withPseudo(fn){if(S.pseudo)fn();else pseudoSheet(fn)}
+function weekStart(d){const x=new Date(d);const k=(x.getDay()+6)%7;return addD(x,-k)}
+function presets(type){const t=new Date();if(type==='periode'){const ws=weekStart(t),ms=new Date(t.getFullYear(),t.getMonth(),1),me=new Date(t.getFullYear(),t.getMonth()+1,0);return[['Cette semaine',dk(ws),dk(addD(ws,6))],['Semaine prochaine',dk(addD(ws,7)),dk(addD(ws,13))],['Ce mois-ci',dk(ms),dk(me)],['7 jours',dk(t),dk(addD(t,6))],['30 jours',dk(t),dk(addD(t,29))]]}return[['3 jours',dk(t),dk(addD(t,2))],['1 semaine',dk(t),dk(addD(t,6))],['2 semaines',dk(t),dk(addD(t,13))],['1 mois',dk(t),dk(addD(t,29))]]}
+function newDefi(){const p=presets('same')[1];draft={name:'',type:'same',lvl:S.set.lvl,n:10,start:p[1],end:p[2],pi:1};drawNew()}
+function drawNew(){const d=draft,pr=presets(d.type),dur=Math.round((pd(d.end)-pd(d.start))/864e5)+1;
+  openSheet(`<div class="grab"></div><div class="sh"><button class="lnk" data-act="close">Annuler</button><b>Nouveau défi</b><button class="lnk b" data-act="createdefi">Créer</button></div>
+  <div class="group"><label class="cell"><input class="full" id="dname" maxlength="60" placeholder="Nom du défi (ex. Tournoi du jeudi)" value="${esc(d.name)}"></label></div>
+  <p class="sec">Type de défi</p><div class="tcard">${Object.entries(DT).map(([k,t])=>`<button class="${d.type===k?'on':''}" aria-pressed="${d.type===k}" data-act="dtype" data-v="${k}"><span class="ico">${t.ico}</span><span><b>${t.n}</b><span class="sub">${t.h}</span></span></button>`).join('')}</div>
+  <p class="sec">Niveau</p><div class="seg">${[1,2,3].map(l=>`<button class="${d.lvl===l?'on':''}" aria-pressed="${d.lvl===l}" data-act="dlvl" data-v="${l}">${LV[l]}</button>`).join('')}</div>
+  ${d.type!=='periode'?`<p class="sec">Nombre d’exercices</p><div class="seg">${[10,15,20].map(n=>`<button class="${d.n===n?'on':''}" aria-pressed="${d.n===n}" data-act="dn" data-v="${n}">${n} exercices</button>`).join('')}</div>`:''}
+  <p class="sec">${d.type==='periode'?'Période':'Temps laissé pour jouer'}</p><div class="chips">${pr.map((p,i)=>`<button class="${d.pi===i?'on':''}" aria-pressed="${d.pi===i}" data-act="dper" data-v="${i}">${p[0]}</button>`).join('')}<button class="${d.pi===-1?'on':''}" aria-pressed="${d.pi===-1}" data-act="dper" data-v="-1">Dates libres</button></div>
+  ${d.pi===-1?`<div class="group" style="margin-top:10px"><label class="cell"><span class="sp">Début</span><input type="date" class="rin" data-act="dstart" value="${d.start}"></label><label class="cell"><span class="sp">Fin</span><input type="date" class="rin" data-act="dend" value="${d.end}" min="${d.start}"></label></div>`:''}
+  <div class="group" style="margin-top:12px"><div class="cell"><span class="sp">Du ${fdate(d.start)} au ${fdate(d.end)}</span><span class="val">${dur} jour${dur>1?'s':''}</span></div></div>
+  <button class="btn w" data-act="createdefi" style="margin-top:16px">Créer et inviter</button>`)}
+async function createDefi(){const d=draft;d.name=($('#dname').value||'').trim()||({same:'Le quiz du club',chrono:'Course contre la montre',periode:'Le marathon des enchères'}[d.type]);
+  if(d.end<d.start){toast('La fin doit être après le début');return}
+  toast('Création du défi…');try{const {uid,fs}=await fb();const code=code6();const doc={name:d.name.slice(0,60),type:d.type,lvl:d.lvl,n:d.type==='periode'?10:d.n,seed:Math.floor(Math.random()*2e9),start:d.start,end:d.end,owner:uid,ownerName:(S.pseudo||'').slice(0,24),createdAt:Date.now()};
+    await fs.collection(COL).doc(code).set(doc);const loc={code,...doc,mine:true};S.defis.unshift(loc);save();await pushDefi(loc);closeSheet();render();openDefi(code,true)}
+  catch(e){toast('Impossible de créer le défi'+(navigator.onLine?' ('+(e.code||e.message)+')':' : pas de connexion'))}}
+function joinCodeSheet(){openSheet(`<div class="grab"></div><div class="sh"><button class="lnk" data-act="close">Annuler</button><b>Rejoindre un défi</b><button class="lnk b" data-act="joinok">OK</button></div><p class="sub" style="margin:0 6px 12px">Entre le code à 6 caractères reçu de ton ami.</p><div class="group"><label class="cell"><input class="full num" id="jcode" maxlength="6" placeholder="Ex. K7P2QM" autocapitalize="characters" style="font-size:26px;letter-spacing:.2em;text-transform:uppercase"></label></div>`);setTimeout(()=>{const i=$('#jcode');if(i)i.focus()},300)}
+async function joinFlow(code){if(S.defis.some(d=>d.code===code)){openDefi(code);return}
+  withPseudo(async()=>{toast('Recherche du défi…');try{const {fs}=await fb();const s=await fs.collection(COL).doc(code).get();if(!s.exists){toast('Aucun défi avec le code '+code);return}const d={code,...s.data()};S.defis.unshift(d);save();await pushDefi(d);render();openDefi(code)}catch(e){toast('Connexion impossible : réessaie avec internet')}})}
+function openDefi(code,fresh){const d=S.defis.find(x=>x.code===code);if(!d)return;const st=dStatus(d),me=myEntry(d);
+  const canPlay=st.k==='live'&&(d.type==='periode'||!d.my);
+  openSheet(`<div class="grab"></div><div class="sh"><span></span><b>Défi</b><button class="lnk b" data-act="close">OK</button></div>
+  <div style="text-align:center;margin:2px 0 6px"><b class="serif" style="font-size:26px;line-height:1.15;display:block">${esc(d.name)}</b><span class="sub">${DT[d.type].ico} ${esc(dTypeName(d))} · ${LV[d.lvl]}${d.type!=='periode'?' · '+d.n+' exercices':''}</span><span class="pill ${st.k}" style="margin-top:8px">${fdate(d.start)} → ${fdate(d.end)} · ${esc(st.txt)}</span></div>
+  ${fresh?`<div class="group" style="margin:14px 0 0"><div class="cell" style="display:block"><b>Défi créé !</b><span class="sub">Envoie l’invitation à tes amis. Code : <b class="num" style="color:var(--tint);letter-spacing:.12em">${code}</b></span></div></div>`:''}
+  <div class="group" style="margin-top:14px" id="podium"><div class="empty"><p>Chargement du podium…</p></div></div>
+  <div class="acts" style="margin-top:14px">${canPlay?`<button class="btn w" data-act="dplay" data-code="${code}">${d.type==='periode'?'Jouer une partie':'Jouer le défi'}</button>`:''}${d.my&&d.type!=='periode'?`<div class="group"><div class="cell"><span class="sp">Ton résultat</span><b class="num">${d.my.score} pts · ${d.my.ok}/${d.my.n} · ${fmtT(d.my.time)}</b></div></div>`:''}${d.type==='periode'&&me.games?`<div class="group"><div class="cell"><span class="sp">Ton total</span><b class="num">${me.score} pts · ${me.games} partie${me.games>1?'s':''}</b></div></div>`:''}
+  <button class="btn t w" data-act="dinvite" data-code="${code}">Inviter des amis</button><button class="lnk d" data-act="dleave" data-code="${code}">${d.mine||(fbUid&&d.owner===fbUid)?'Supprimer le défi':'Quitter le défi'}</button></div>`);
+  live(code)}
+async function live(code){try{const {uid,fs}=await fb();fbUid=uid;if(liveUnsub)liveUnsub();
+  liveUnsub=fs.collection(COL).doc(code).collection('players').onSnapshot(snap=>{const P=snap.docs.map(x=>({id:x.id,...x.data()})),d=S.defis.find(x=>x.code===code);const el=$('#podium');if(!d)return;
+    const R=P.filter(p=>p.played).sort((a,b)=>(b.score||0)-(a.score||0)||(a.time||0)-(b.time||0)),wait=P.filter(p=>!p.played);
+    const mi=R.findIndex(p=>p.id===uid);d.rank=mi>=0?mi+1:null;d.np=R.length;save();
+    if(!el)return;const pod=[R[1],R[0],R[2]].map((p,k)=>{const cls=['p2','p1','p3'][k];return p?`<div class="pd ${cls}"><div class="av" style="background:${avc(p.name)};--c:${['#aab3bf','#c9a24a','#b9773f'][k]}">${esc((p.name||'?')[0].toUpperCase())}</div><div class="nm">${esc(p.name)}${p.id===uid?' (toi)':''}</div><div class="sc num">${p.score} pts</div><div class="blk">${[2,1,3][k]}</div></div>`:`<div class="pd ${cls} none"><div class="av">–</div><div class="nm" style="color:var(--mute)">libre</div><div class="sc">&nbsp;</div><div class="blk" style="opacity:.35">${[2,1,3][k]}</div></div>`}).join('');
+    el.innerHTML=`<div class="podium">${pod}</div>`+R.map((p,k)=>`<div class="cell ${p.id===uid?'me':''}"><span class="rk num">${k+1}</span><span class="av2" style="background:${avc(p.name)}">${esc((p.name||'?')[0].toUpperCase())}</span><span class="sp">${esc(p.name)}${p.id===uid?' (toi)':''}<span class="sub">${d.type==='periode'?(p.games||0)+' partie'+((p.games||0)>1?'s':''):(p.ok||0)+'/'+(p.n||0)+' · '+fmtT(p.time||0)}</span></span><b class="num">${p.score}</b></div>`).join('')+wait.map(p=>`<div class="cell ${p.id===uid?'me':''}"><span class="rk">·</span><span class="av2" style="background:var(--fill);color:var(--mute)">${esc((p.name||'?')[0].toUpperCase())}</span><span class="sp">${esc(p.name)}${p.id===uid?' (toi)':''}<span class="sub">pas encore joué</span></span></div>`).join('')},()=>{const el=$('#podium');if(el)el.innerHTML='<div class="empty"><p>Podium indisponible hors connexion.</p></div>'})}
+  catch(e){const el=$('#podium');if(el)el.innerHTML='<div class="empty"><p>Connecte-toi à internet pour voir le podium.</p></div>'}}
+function playDefi(code){const d=S.defis.find(x=>x.code===code);if(!d)return;closeSheet();
+  if(d.type==='periode'){startQuiz({seed:Math.floor(Math.random()*2e9),lvl:d.lvl,n:S.set.n,types:S.set.types,chrono:S.set.chrono,fresh:true});return}
+  actionSheet('Prêt ?',`${d.n} exercices${d.type==='chrono'?', 30 secondes chacun':''}. Une seule tentative : si tu quittes en cours de route, ton score s’arrête là.`,[{label:'C’est parti',fn:()=>{d.started=1;save();startQuiz({seed:d.seed,lvl:d.lvl,n:d.n,types:TYPEK,chrono:d.type==='chrono'},{defi:code})}}])}
+async function invite(code){const d=S.defis.find(x=>x.code===code),url=appUrl()+'#defi-'+code,text=`Je te défie sur ${APP} : « ${d.name} » (${dTypeName(d).toLowerCase()}). Ouvre le lien pour jouer, ou entre le code ${code} dans l’app.`;
+  if(navigator.share){try{await navigator.share({title:'Défi '+APP,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}copyTxt(text+' '+url,'Invitation copiée')}
+async function leaveDefi(code){const d=S.defis.find(x=>x.code===code);try{const {uid,fs}=await fb();if(d.mine||d.owner===uid){await fs.collection(COL).doc(code).collection('players').doc(uid).delete().catch(()=>{});await fs.collection(COL).doc(code).delete()}else await fs.collection(COL).doc(code).collection('players').doc(uid).delete()}catch(e){}
+  S.defis=S.defis.filter(x=>x.code!==code);save();closeSheet();render();toast('Défi retiré')}
+async function refreshDefis(){if(!S.defis.length||!navigator.onLine)return;try{const {uid,fs}=await fb();fbUid=uid;await Promise.all(S.defis.map(async d=>{try{const s=await fs.collection(COL).doc(d.code).collection('players').get();const R=s.docs.map(x=>({id:x.id,...x.data()})).filter(p=>p.played).sort((a,b)=>(b.score||0)-(a.score||0)||(a.time||0)-(b.time||0));const i=R.findIndex(p=>p.id===uid);d.rank=i>=0?i+1:null;d.np=R.length}catch(e){}}));save();if($('#sheet').hidden&&!QZ)render()}catch(e){}}
+/* ---------- installation ---------- */
+let BIP=null;const UA=navigator.userAgent||'';
+const isStandalone=()=>{try{return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/.test(UA);
+const inAppBrowser=()=>/FBAN|FBAV|Instagram|Line\/|Snapchat|LinkedInApp|GSA\/|Twitter|TikTok|musical_ly/i.test(UA);
+const isMobile=()=>isIOS()||isAndroid();
+const needInstallFirst=()=>!isStandalone()&&isIOS();
+const appUrl=()=>location.origin+location.pathname;
+const SHAREI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H6a1 1 0 00-1 1v9a1 1 0 001 1h12a1 1 0 001-1v-9a1 1 0 00-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ADDI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ici=s=>`<span class="ici">${s}</span>`;
+const istep=(n,t,d)=>`<div class="istep"><span class="idx">${n}</span><div><b>${t}</b><span class="sub">${d}</span></div></div>`;
+function installInit(){addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(cur==='jouer'&&$('#sheet').hidden&&!QZ)render()});addEventListener('appinstalled',()=>{BIP=null;closeSheet();render();toast(APP+' est installée !')});
+  if(isStandalone()||!isMobile())return;let seen=false;try{seen=sessionStorage.getItem('tb-inst')==='1'}catch(e){}
+  if(!seen&&!/^#(defi-|installer|admin)/i.test(location.hash))setTimeout(()=>{if($('#sheet').hidden&&!QZ){try{sessionStorage.setItem('tb-inst','1')}catch(e){}installSheet()}},1500)}
+function installBanner(){if(isStandalone())return '';let off=0;try{off=+localStorage.getItem('tb-inst-off')||0}catch(e){}if(Date.now()-off<7*864e5)return '';
+  return `<div class="group" style="margin-bottom:14px"><div class="cell"><span class="gic">${ADDI}</span><span class="sp"><b style="font-weight:600">Installe ${APP}</b><span class="sub">Sur ton écran d’accueil, en plein écran.</span></span><button class="btn" data-act="install" style="min-height:38px;padding:0 14px">Installer</button><button class="x" data-act="instx" aria-label="Plus tard">×</button></div></div>`}
+function installSheet(code){if(isStandalone()){toast(APP+' est déjà installée');return}const url=appUrl();let body='';
+  if(isIOS()&&inAppBrowser())body=istep(1,'Ouvre ce lien dans Safari','Touche le menu ⋯ (ou l’icône boussole) puis « Ouvrir dans Safari » : l’installation n’est pas possible depuis cette app.')+`<button class="btn t w" data-act="copylink">Copier le lien</button>`;
+  else if(isIOS())body=istep(1,'Touche '+ici(SHAREI)+' Partager','Dans la barre de Safari, en bas de l’écran (en haut sur iPad). Sur les iPhone récents, il peut être dans le menu ⋯.')+istep(2,'Choisis '+ici(ADDI)+' « Sur l’écran d’accueil »','Fais défiler la liste si besoin.')+istep(3,'Touche « Ajouter »',`L’icône ${APP} apparaît : ouvre l’app depuis là, en plein écran.`);
+  else if(isAndroid())body=BIP?`<button class="btn w" data-act="doinstall">Installer ${APP}</button><p class="sub" style="text-align:center">Un appui, et l’icône arrive sur ton écran d’accueil.</p>`:istep(1,'Ouvre le menu ⋮ du navigateur','En haut à droite de Chrome.')+istep(2,'Choisis « Installer l’application »','ou « Ajouter à l’écran d’accueil ».')+istep(3,'Confirme',`L’icône ${APP} apparaît sur ton écran d’accueil.`);
+  else{body=`<p class="sub" style="margin:4px 6px 10px">${APP} se joue surtout sur téléphone. Scanne ce code avec son appareil photo :</p><div class="group"><div class="cell" style="justify-content:center;padding:18px"><div id="qrbox" style="width:220px;height:220px;display:grid;place-items:center;background:#fff;border-radius:12px"><span class="sub">…</span></div></div><div class="cell"><span class="sp sub" style="word-break:break-all;margin:0">${esc(url)}</span><button class="btn t" data-act="copylink" style="min-height:38px">Copier</button></div></div>`+(BIP?'<button class="btn t w" data-act="doinstall" style="margin-top:12px">Installer aussi sur cet ordinateur</button>':'');setTimeout(drawQR,60)}
+  const pre=code?`<div class="group" style="margin-bottom:14px"><div class="cell" style="display:block"><b>Tu es invité à un défi</b><span class="sub" style="margin:4px 0 10px">Installe d’abord l’app pour garder tes résultats. Ouvre-la ensuite et va dans Défis › Rejoindre avec ce code :</span><div class="row"><b class="num" style="font-size:28px;letter-spacing:.2em;color:var(--tint)">${esc(code)}</b><span class="sp"></span><button class="btn t" data-act="copycode" data-code="${esc(code)}" style="min-height:38px">Copier</button></div></div></div>`:'';
+  openSheet(`<div class="grab"></div><div class="sh"><button class="lnk" data-act="close">Plus tard</button><b>Installer l’app</b><span></span></div>${pre}<div class="ihead"><img src="apple-touch-icon.png" alt="" width="60" height="60"><div><b>${APP}</b><span class="sub">Quiz et entraînement au bridge, défis entre amis</span></div></div>${body}`+(code?`<button class="lnk" data-act="joinhere" data-code="${esc(code)}" style="width:100%;margin-top:8px">Rejoindre ici sans installer</button>`:'')+(/iPhone|iPod/.test(UA)?'<div style="height:64px"></div>':''));
+  if(isIOS()&&!inAppBrowser()&&/iPhone|iPod/.test(UA))showArrow()}
+function showArrow(){if($('#iarrow'))return;const a=document.createElement('div');a.id='iarrow';a.className='iarrow';a.innerHTML=SHAREI+'<span>Partager, en bas</span>';document.body.appendChild(a);setTimeout(()=>a.remove(),9000)}
+function drawQR(){const el=$('#qrbox');if(!el)return;const go=()=>{try{const q=qrcode(0,'M');q.addData(appUrl()+'#installer');q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){el.innerHTML='<span class="sub">QR indisponible</span>'}};if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>{el.innerHTML='<span class="sub">QR indisponible hors ligne</span>'};document.head.appendChild(s)}
+async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast(t)}}
+/* ---------- mise à jour ---------- */
+let VER0=null;
+async function verHash(){const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text(),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function checkUpdate(){if(!(location.protocol==='https:'||location.hostname==='localhost')||!window.crypto||!crypto.subtle||QZ)return;try{const h=await verHash();if(!VER0){VER0=h;return}if(h!==VER0&&!$('#upd')){const d=document.createElement('div');d.id='upd';d.className='upd';d.innerHTML='<span class="sp"><b>Nouvelle version disponible</b><span class="sub">Recharge pour profiter des nouveautés.</span></span><button class="btn" data-act="reload" style="min-height:40px;padding:0 16px">Recharger</button><button class="x" data-act="updx" aria-label="Plus tard">×</button>';document.body.appendChild(d)}}catch(e){}}
+/* ---------- statistiques d'usage (anonymes) ---------- */
+let usageT=null;
+const osName=()=>isIOS()?'iOS':isAndroid()?'Android':'Ordinateur';
+function usageOpen(){const t=today(),U=S.usage=S.usage||{first:t,days:{},opens:0};U.days=U.days||{};U.opens=(U.opens||0)+1;U.days[t]=(U.days[t]||0)+1;const lim=dk(addD(new Date(),-120));Object.keys(U.days).forEach(k=>{if(k<lim)delete U.days[k]});save();setTimeout(reportUsage,4000)}
+function usageKick(){clearTimeout(usageT);usageT=setTimeout(reportUsage,5000)}
+function usageDoc(){const U=S.usage||{},H=S.history.filter(h=>!h.ab),act={},lvl={1:0,2:0,3:0},miss={},types={};let q=0,ok=0,ch=0,dl=0,df=0,rv=0;const lim=dk(new Date(new Date().getFullYear(),new Date().getMonth()-11,1)).slice(0,7);
+  H.forEach(h=>{const m=h.d.slice(0,7),a=act[m]=act[m]||{g:0,q:0,ok:0};a.g++;a.q+=h.n;a.ok+=h.ok;q+=h.n;ok+=h.ok;lvl[h.lvl]=(lvl[h.lvl]||0)+1;if(h.chrono)ch++;if(h.daily)dl++;if(h.defi)df++;if(h.review)rv++;(h.r||[]).forEach(x=>{const t=types[x[0]]=types[x[0]]||[0,0];t[0]++;t[1]+=x[1];if(!x[1]&&x[2])miss[x[2]]=(miss[x[2]]||0)+1})});
+  Object.keys(act).forEach(m=>{if(m<lim)delete act[m]});const topMiss={};Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,15).forEach(([k,v])=>topMiss[k]=v);
+  return{first:U.first||today(),last:today(),opens:U.opens||0,days:U.days||{},ver:(VER0||'').slice(0,7),os:osName(),standalone:isStandalone(),games:H.length,q,ok,lvl,chrono:ch,daily:dl,defiGames:df,reviews:rv,types,act,miss:topMiss,seen:Object.keys(S.done).length,pending:S.miss.length,defis:S.defis.length,created:S.defis.filter(d=>d.mine).length,updatedAt:Date.now()}}
+async function reportUsage(){if(S.noStats||!S.usage||cur==='admin')return;try{const {uid,fs}=await fb();await fs.collection(UCOL).doc(uid).set(usageDoc())}catch(e){}}
+let ADM=null;
+async function admApp(){await fb();const app=firebase.apps.find(a=>a.name==='admin')||firebase.initializeApp(FB_CONFIG,'admin'),auth=app.auth();const u=await new Promise(r=>{const off=auth.onAuthStateChanged(x=>{off();r(x)})});return{app,auth,u}}
+function vAdmin(){setTimeout(admInit,50);return lt('Statistiques',`Tableau de bord privé de ${APP} · données anonymes`)+'<div id="adm"><div class="group"><div class="empty"><p>Chargement…</p></div></div></div>'}
+async function admInit(){const el=$('#adm');if(!el)return;try{const {app,auth,u}=await admApp();ADM={app,auth};
+  if(!u||u.isAnonymous){el.innerHTML='<div class="group"><div class="empty"><div style="font-size:44px">🔒</div><h2>Accès réservé</h2><p>Connecte-toi avec le compte Google propriétaire de l’app pour voir les statistiques.</p><button class="btn" data-act="admlogin">Se connecter avec Google</button></div></div>';return}
+  el.innerHTML='<div class="group"><div class="empty"><p>Lecture des statistiques…</p></div></div>';
+  try{await admLoad()}catch(e){if(String(e&&e.code).includes('permission')){el.innerHTML='<div class="group"><div class="empty"><h2>Accès pas encore activé</h2><p>Envoie cet identifiant à Claude pour autoriser ce compte :</p><p class="num" style="user-select:all;font-weight:700;color:var(--ink);word-break:break-all">'+esc(u.uid)+'</p><button class="btn t" data-act="admout">Changer de compte</button></div></div>';return}throw e}}
+  catch(e){el.innerHTML='<div class="group"><div class="empty"><p>Impossible de charger les statistiques ('+esc(e&&e.code||e&&e.message||'erreur')+').</p><button class="btn t" data-act="admrefresh">Réessayer</button></div></div>'}}
+async function admLogin(){try{const {auth}=ADM||await admApp();const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(/popup|operation-not-supported/.test(e&&e.code||''))await auth.signInWithRedirect(p);else throw e}admInit()}catch(e){toast('Connexion impossible : '+(e&&e.code||'erreur'))}}
+async function admLoad(){const fs=ADM.app.firestore();const us=(await fs.collection(UCOL).get()).docs.map(d=>({id:d.id,...d.data()}));const ds=(await fs.collection(COL).get()).docs.map(d=>({id:d.id,...d.data()}));
+  await Promise.all(ds.map(async d=>{try{const p=await fs.collection(COL).doc(d.id).collection('players').get();d.n=p.size;d.played=p.docs.filter(x=>x.data().played).length}catch(e){d.n=0;d.played=0}}));$('#adm').innerHTML=admRender(us,ds)}
+function admRender(us,ds){const N=x=>+x||0,T=today(),d7=dk(addD(new Date(),-6)),d30=dk(addD(new Date(),-29));
+  const act=(a,b)=>us.filter(u=>Object.keys(u.days||{}).some(k=>k>=a&&k<=b)).length;
+  const days=[...Array(30)].map((_,i)=>{const k=dk(addD(new Date(),i-29));return{k,n:us.filter(u=>u.days&&u.days[k]).length}}),mx=Math.max(1,...days.map(x=>x.n));
+  const sum=k=>us.reduce((t,u)=>t+N(u[k]),0),G=sum('games'),Q=sum('q'),OK=sum('ok');
+  const tiles=[['Appareils',us.length],['Actifs aujourd’hui',act(T,T)],['Actifs 7 j',act(d7,T)],['Actifs 30 j',act(d30,T)],['Nouveaux 7 j',us.filter(u=>String(u.first||'')>=d7).length],['Écran d’accueil',us.length?Math.round(us.filter(u=>u.standalone).length/us.length*100)+' %':'—']];
+  const months=[...Array(6)].map((_,i)=>{const m=dk(new Date(new Date().getFullYear(),new Date().getMonth()-5+i,1)).slice(0,7),z={m,g:0,q:0,ok:0};us.forEach(u=>{const a=u.act&&u.act[m];if(a){z.g+=N(a.g);z.q+=N(a.q);z.ok+=N(a.ok)}});return z});
+  const lv={1:0,2:0,3:0};us.forEach(u=>{[1,2,3].forEach(l=>lv[l]+=N(u.lvl&&u.lvl[l]))});const lvT=Math.max(1,lv[1]+lv[2]+lv[3]);
+  const ty={};us.forEach(u=>Object.entries(u.types||{}).forEach(([k,v])=>{const o=ty[k]=ty[k]||[0,0];o[0]+=N(v[0]);o[1]+=N(v[1])}));
+  const miss={};us.forEach(u=>Object.entries(u.miss||{}).forEach(([k,v])=>miss[k]=(miss[k]||0)+N(v)));const ml=Object.entries(miss).filter(([k])=>ITEMS[+String(k).slice(1)]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const bar=p=>`<span class="sp meter"><i style="width:${Math.round(p*100)}%"></i></span>`;
+  const share=key=>{const m={};us.forEach(u=>{const k=String(u[key]||'?');m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>`<div class="cell"><span style="width:110px" class="num">${esc(k)}</span>${bar(n/us.length)}<b class="num" style="width:40px;text-align:right">${n}</b></div>`).join('')};
+  const st=d=>String(d.end)<T?'terminé':String(d.start)>T?'à venir':'en cours';
+  return `<div class="group tiles t3">${tiles.map(t=>`<div><b class="num">${t[1]}</b><span>${t[0]}</span></div>`).join('')}</div>
+  <p class="sec">Appareils actifs par jour · 30 jours</p><div class="group"><div class="abars">${days.map((x,i)=>`<div title="${x.k} : ${x.n} appareil(s)"><span class="num">${x.n||''}</span><i class="${x.n?'':'zero'}" style="height:${x.n/mx*80}%"></i>${i%5===4?x.k.slice(8)+'/'+x.k.slice(5,7):''}</div>`).join('')}</div></div>
+  <div class="cols"><div><p class="sec">Parties · tous les joueurs</p><div class="group tiles"><div><b class="num">${G}</b><span>parties</span></div><div><b class="num">${Q}</b><span>exercices</span></div><div><b class="num">${Q?Math.round(OK/Q*100)+'%':'—'}</b><span>bonnes réponses</span></div></div>
+  <div class="group" style="margin-top:12px"><div class="cell"><span class="sp">Quiz du jour</span><b class="num">${sum('daily')}</b></div><div class="cell"><span class="sp">Parties contre la montre</span><b class="num">${sum('chrono')}</b></div><div class="cell"><span class="sp">Parties de défi</span><b class="num">${sum('defiGames')}</b></div><div class="cell"><span class="sp">Révisions des erreurs</span><b class="num">${sum('reviews')}</b></div><div class="cell"><span class="sp">Exercices rédigés vus (moyenne)</span><b class="num">${us.length?Math.round(sum('seen')/us.length):0} / ${ITEMS.length}</b></div></div>
+  <div class="group" style="margin-top:12px"><div class="cell"><b class="sp">Mois</b><b style="width:64px;text-align:right">Parties</b><b style="width:84px;text-align:right">Exercices</b><b style="width:64px;text-align:right">Réussite</b></div>${months.map(z=>`<div class="cell num"><span class="sp">${esc(pd(z.m+'-01').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}))}</span><span style="width:64px;text-align:right">${z.g}</span><span style="width:84px;text-align:right">${z.q}</span><span style="width:64px;text-align:right">${z.q?Math.round(z.ok/z.q*100)+'%':'—'}</span></div>`).join('')}</div>
+  <p class="sec">Niveau choisi</p><div class="group">${[1,2,3].map(l=>`<div class="cell"><span style="width:110px">${LV[l]}</span>${bar(lv[l]/lvT)}<b class="num" style="width:40px;text-align:right">${lv[l]}</b></div>`).join('')}</div>
+  <p class="sec">Réussite par thème</p><div class="group">${TYPEK.map(k=>{const o=ty[k]||[0,0];return `<div class="cell"><span style="width:140px;font-size:15px">${TYPES[k]}</span>${bar(o[0]?o[1]/o[0]:0)}<b class="num" style="width:48px;text-align:right">${o[0]?Math.round(o[1]/o[0]*100)+'%':'—'}</b></div>`}).join('')}</div>
+  </div><div><p class="sec">Exercices les plus ratés</p><div class="group">${ml.map(([k,n])=>{const it=ITEMS[+String(k).slice(1)];return `<div class="cell"><span class="gic">${TICO[it.k]}</span><span class="sp">${col(it.q.length>90?it.q.slice(0,88)+'…':it.q)}<span class="sub">${esc(TYPES[it.k])} · ${LV[it.l]} · réponse ${col(it.o[0])}</span></span><b class="num">${n}</b></div>`}).join('')||'<div class="cell">Pas encore assez de parties.</div>'}</div>
+  <p class="sec">Défis · ${ds.length} créé${ds.length>1?'s':''} · ${ds.filter(d=>st(d)==='en cours').length} en cours</p><div class="group">${ds.sort((a,b)=>N(b.createdAt)-N(a.createdAt)).slice(0,30).map(d=>`<div class="cell"><span class="sp">${esc(String(d.name||'Défi').slice(0,60))}<span class="sub">${esc((DT[d.type]||{}).n||d.type)} · ${esc(String(d.start||''))} → ${esc(String(d.end||''))} · ${st(d)}${d.ownerName?' · par '+esc(String(d.ownerName).slice(0,24)):''}</span></span><b class="num">${N(d.played)}/${N(d.n)}</b></div>`).join('')||'<div class="cell">Aucun défi pour l’instant.</div>'}</div>
+  <p class="sec">Plateformes</p><div class="group">${share('os')||'<div class="cell">—</div>'}</div><p class="sec">Versions de l’app (dernière vue)</p><div class="group">${share('ver')||'<div class="cell">—</div>'}</div>
+  <div class="row" style="margin-top:16px"><button class="btn t sp" data-act="admrefresh">Actualiser</button><button class="btn t sp" data-act="admout" style="color:var(--mute)">Se déconnecter</button></div></div></div>`}
+/* ---------- actions ---------- */
+function setS(k,v){S.set[k]=v;save();render()}
+const newSeed=()=>Math.floor(Math.random()*2e9);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t){if(e.target.id==='sheet')closeSheet();return}const a=t.dataset.act,v=t.dataset.v;
+  if(t.tagName==='INPUT')return;
+  if(a==='play'){closeSheet();startQuiz({seed:newSeed(),...S.set,fresh:true})}
+  else if(a==='daily'){if(S.daily[today()]){toast('Déjà joué aujourd’hui : reviens demain !');return}startQuiz({seed:hashStr('tbdaily'+today()),lvl:2,n:10,types:TYPEK,chrono:false},{daily:1})}
+  else if(a==='review'){if(QZ){clearInterval(QZ.tm);QZ=null}startReview()}
+  else if(a==='setlvl')setS('lvl',+v);
+  else if(a==='setn')setS('n',+v);
+  else if(a==='settype'){const s=S.set.types;if(s.includes(v)){if(s.length===1){toast('Garde au moins un thème');return}S.set.types=s.filter(x=>x!==v)}else S.set.types=TYPEK.filter(x=>s.includes(x)||x===v);save();render()}
+  else if(a==='ans')answer(+t.dataset.i);
+  else if(a==='next')nextQ();
+  else if(a==='qquit'){if(!QZ||!QZ.res.length){closeQuiz();return}const keep=QZ.ctx.defi||QZ.ctx.daily;actionSheet('Quitter la partie ?',QZ.ctx.defi?'Ton score actuel sera envoyé au défi : tu ne pourras pas rejouer.':QZ.ctx.daily?'Ton score actuel comptera pour le quiz du jour.':'Ta progression dans cette partie sera perdue (tes erreurs restent à revoir).',[{label:'Quitter',d:1,fn:()=>keep?finish():finish(true)}])}
+  else if(a==='qclose')closeQuiz();
+  else if(a==='replay'){const c=QZ.cfg;startQuiz({...c,seed:newSeed(),fresh:true})}
+  else if(a==='qdefi'){const c=t.dataset.code;closeQuiz();cur='defis';history.replaceState(null,'','#defis');render();openDefi(c)}
+  else if(a==='sharescore'){const z=QZ,txt=`J’ai fait ${z.score} points (${z.ok}/${z.qs.length}) sur ${APP}${z.ctx.daily?', le quiz du jour':''} ! Tu fais mieux ?`;if(navigator.share)navigator.share({title:APP,text:txt,url:appUrl()+'#installer'}).catch(()=>{});else copyTxt(txt+' '+appUrl()+'#installer','Score copié')}
+  else if(a==='asheet'){const f=ASH[+t.dataset.i];closeSheet();if(f&&f.fn)f.fn()}
+  else if(a==='close')closeSheet();
+  else if(a==='tab'){location.hash=v}
+  else if(a==='seemiss')missSheet(+t.dataset.i);
+  else if(a==='clearmiss')actionSheet('Vider la liste ?','Les exercices ratés seront retirés de « À revoir ».',[{label:'Vider',d:1,fn:()=>{S.miss=[];save();render()}}]);
+  else if(a==='newdefi')withPseudo(newDefi);
+  else if(a==='joincode')withPseudo(joinCodeSheet);
+  else if(a==='joinok'){const c=($('#jcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){toast('Le code fait 6 caractères');return}closeSheet();joinFlow(c)}
+  else if(a==='pseudook'){const p=($('#pseudo').value||'').trim().slice(0,24);if(!p){toast('Choisis un pseudo');return}S.pseudo=p;save();closeSheet();pushAll();const f=PTHEN;PTHEN=null;if(f)f()}
+  else if(a==='dtype'){draft.name=$('#dname').value;draft.type=v;const p=presets(v);draft.pi=1;draft.start=p[1][1];draft.end=p[1][2];drawNew()}
+  else if(a==='dlvl'){draft.name=$('#dname').value;draft.lvl=+v;drawNew()}
+  else if(a==='dn'){draft.name=$('#dname').value;draft.n=+v;drawNew()}
+  else if(a==='dper'){draft.name=$('#dname').value;draft.pi=+v;if(+v>=0){const p=presets(draft.type)[+v];draft.start=p[1];draft.end=p[2]}drawNew()}
+  else if(a==='createdefi')createDefi();
+  else if(a==='dopen')openDefi(t.dataset.code);
+  else if(a==='dplay')playDefi(t.dataset.code);
+  else if(a==='dinvite')invite(t.dataset.code);
+  else if(a==='dleave'){const c=t.dataset.code,d=S.defis.find(x=>x.code===c),own=d&&(d.mine||d.owner===fbUid);actionSheet(own?'Supprimer ce défi ?':'Quitter ce défi ?',own?'Il disparaîtra pour tous les participants.':'Ton score sera retiré du podium.',[{label:own?'Supprimer':'Quitter',d:1,fn:()=>leaveDefi(c)}])}
+  else if(a==='share'){const url=appUrl()+'#installer',txt=`Entraîne-toi au bridge avec ${APP} !`;if(navigator.share)navigator.share({title:APP,text:txt,url}).catch(()=>{});else copyTxt(url,'Lien copié')}
+  else if(a==='install')installSheet();
+  else if(a==='instx'){try{localStorage.setItem('tb-inst-off',Date.now())}catch(e){}render()}
+  else if(a==='doinstall'){if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null})}}
+  else if(a==='copylink')copyTxt(appUrl()+'#installer','Lien copié');
+  else if(a==='copycode')copyTxt(t.dataset.code,'Code copié');
+  else if(a==='joinhere'){const c=t.dataset.code;closeSheet();joinFlow(c)}
+  else if(a==='reload')location.reload();
+  else if(a==='admlogin')admLogin();
+  else if(a==='admrefresh')admInit();
+  else if(a==='admout'){if(ADM)ADM.auth.signOut().then(admInit)}
+  else if(a==='updx')t.closest('.upd').remove();
+  else if(a==='reset')actionSheet('Tout effacer ?','Scores, historique et exercices à revoir de cet appareil seront supprimés. Tes défis restent.',[{label:'Effacer',d:1,fn:()=>{S.history=[];S.done={};S.miss=[];S.daily={};save();render();toast('Données effacées')}}]);
+});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset&&t.dataset.act;if(!a)return;
+  if(a==='setchrono')setS('chrono',t.checked);
+  else if(a==='stats'){S.noStats=!t.checked;save();if(S.noStats){fb().then(({uid,fs})=>fs.collection(UCOL).doc(uid).delete()).catch(()=>{});toast('Statistiques désactivées')}else{reportUsage();toast('Merci !')}}
+  else if(a==='pseudo'){S.pseudo=t.value.trim().slice(0,24);save();S.defis.forEach(d=>d.pushed=null);pushAll();toast('Pseudo enregistré')}
+  else if(a==='dstart'){draft.name=$('#dname').value;draft.start=t.value;if(draft.end<draft.start)draft.end=draft.start;drawNew()}
+  else if(a==='dend'){draft.name=$('#dname').value;draft.end=t.value;drawNew()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(QZ&&$('#sheet').hidden){const k='abcd1234'.indexOf(e.key.toLowerCase());if(QZ.ans==null&&k>=0&&k%4<QZ.qs[QZ.i].o.length)answer(k%4);else if(QZ.ans!=null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const b=$('[data-act=next]')||$('[data-act=qclose]');if(b)b.click()}}});
+addEventListener('hashchange',route);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(S.defis.length)fb().then(x=>{fbUid=x.uid}).catch(()=>{});
+usageOpen();route();installInit();setTimeout(pushAll,2500);setTimeout(refreshDefis,3000);setTimeout(checkUpdate,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();refreshDefis()}});
+window.__tb={genQuiz,ITEMS,hcp,lens,balanced,gOpen,gResp,gLead,gTricks,gPoints,rng,S:()=>S};
+}
+</script>
+</body>
+</html>

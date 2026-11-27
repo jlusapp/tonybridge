@@ -1,0 +1,16 @@
+{
+  "name": "TonyBridge — quiz et entraînement au bridge",
+  "short_name": "TonyBridge",
+  "description": "Enchères SEF, entame, jeu de la carte et marque : entraîne-toi au bridge et défie tes partenaires.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#0d6a4a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
